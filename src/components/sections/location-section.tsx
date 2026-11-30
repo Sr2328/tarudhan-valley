@@ -4,8 +4,8 @@ import { ArrowUpRight, MapPin, MessageCircle, Navigation, Phone } from "lucide-r
 import { reveal } from "@/lib/motion-variants";
 import { SectionLabel } from "./section-label";
 
-const PHONE_DISPLAY = "+91 88820 12012";
-const PHONE_TEL = "+918882012012";
+const PHONE_DISPLAY = "+91 9999012392";
+const PHONE_TEL = "+91 9999012392";
 const WHATSAPP = "918882012012"; // TODO: confirm this number is on WhatsApp, or replace
 
 const MAP_EMBED = "https://www.google.com/maps?q=Tarudhan+Valley+Golf+Resort,+Village+Dadu,+Haryana+122105&output=embed";

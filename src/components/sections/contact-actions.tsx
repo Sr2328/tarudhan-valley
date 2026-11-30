@@ -43,8 +43,12 @@ export function ContactPanel({ title }: { title: string }) {
     <div className="rounded-[1.75rem] bg-deep p-6 text-primary-foreground shadow-[0_30px_60px_-30px_rgba(8,38,24,0.7)] md:p-7">
       <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-lime">Interested?</p>
       <h2 className="serif-display mt-2 text-3xl leading-tight">Talk to the sales team about {title}.</h2>
-      <p className="mt-2 text-sm leading-6 text-primary-foreground/70">Silverglades sales enquiries. Ask about availability, pricing and a site visit.</p>
 
+
+      <p className="mt-2 text-sm leading-6 text-primary-foreground/70">
+        Tarudhan Valley property enquiries. Connect with our team for availability,
+        pricing and to schedule a site visit.
+      </p>
       <div className="mt-5 grid gap-3">
         <a href={CONTACT.phoneTel} className={`${buttonBase} bg-lime text-deep`}>
           <Phone className="size-4" aria-hidden="true" />

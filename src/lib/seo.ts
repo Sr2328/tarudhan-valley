@@ -1,68 +1,102 @@
+
 /**
  * Central SEO configuration for Tarudhan Valley.
- * One place for titles, descriptions, keywords, canonical URL, meta tags and JSON-LD.
+ * Focus: Tarudhan Valley as the primary brand and search entity.
  *
- * SETUP: set VITE_SITE_URL in .env (e.g. VITE_SITE_URL=https://www.your-real-domain.com).
- * A wrong canonical URL tells Google to ignore the page, so do this before launch.
+ * SETUP: Set VITE_SITE_URL in .env before launch.
  */
 import { amenities, faqItems, projectFacts } from "@/lib/tarudhan-data";
 
-const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+const env = (import.meta as unknown as {
+  env?: Record<string, string | undefined>;
+}).env;
 
-export const SITE_URL = (env?.VITE_SITE_URL ?? "https://your-domain.com").replace(/\/$/, "");
+export const SITE_URL = (
+  env?.VITE_SITE_URL ?? "https://your-domain.com"
+).replace(/\/$/, "");
+
 export const SITE_NAME = "Tarudhan Valley Golf Resort";
 
 export const SEO = {
-  // ≤ ~60 characters so it is not truncated in results
-  title: "Tarudhan Valley Golf Villas, Manesar | 65-Acre Gated Community",
-  // ≤ ~155 characters
+  title: "Tarudhan Valley Manesar | Golf Villas & Resort Living",
   description:
-    "Ready-to-move studios and 2 & 3 BHK golf villas at Tarudhan Valley, a 65-acre gated community in Manesar, Gurugram, with a 9-hole course by Graham Cooke.",
-  ogTitle: "Tarudhan Valley Golf Resort — Where Golf Meets Greenery",
+    "Explore Tarudhan Valley, a 65-acre gated golf community in Manesar, Gurugram, featuring ready-to-move studios, 2 & 3 BHK golf villas and a nine-hole golf course.",
+  ogTitle: "Tarudhan Valley | Golf Villas, Greenery & Resort Living",
   ogDescription:
-    "A completed 65-acre gated golf community in Manesar, Gurugram: golf villas, studio apartments, clubhouse, spa and a nine-hole course by Graham Cooke.",
+    "Discover Tarudhan Valley, a 65-acre golf community in Manesar, Gurugram, featuring golf villas, studio apartments, clubhouse, spa and a nine-hole golf course designed by Graham Cooke.",
   image: `${SITE_URL}/images/tarudhan-og.jpg`,
-  imageAlt: "Aerial view of fairways and residences at Tarudhan Valley Golf Resort, Manesar",
+  imageAlt:
+    "Aerial view of golf course, greenery and residences at Tarudhan Valley, Manesar",
   locale: "en_IN",
   lang: "en-IN",
 } as const;
 
 /**
- * Keyword map. Search volumes are NOT included on purpose: validate every term in
- * Google Search Console / Keyword Planner before betting on it (see SEO-GUIDE.md).
+ * Keyword strategy:
+ * Tarudhan Valley is the primary brand.
+ * No unrelated developer or brand-name targeting.
  */
 export const KEYWORDS = {
   primary: [
     "tarudhan valley",
-    "tarudhan valley golf resort",
     "tarudhan valley manesar",
-    "tarudhan valley villas",
-    "tarudhan valley silverglades",
+    "tarudhan valley golf resort",
+    "tarudhan valley golf villas",
+    "tarudhan valley gurugram",
+    "tarudhan valley residences",
+    "tarudhan valley properties",
   ],
+
   commercial: [
     "golf villas in gurugram",
+    "golf villas in manesar",
     "golf course villas manesar",
     "gated golf community gurugram",
     "ready to move villas manesar",
     "studio apartments manesar",
-    "2 bhk villa manesar",
-    "3 bhk villa manesar",
-    "villas near manesar tauru road",
-    "golf course residential delhi ncr",
+    "2 bhk villas in manesar",
+    "3 bhk villas in manesar",
+    "luxury villas in gurugram",
+    "golf course residences near gurgaon",
+    "residential property in manesar",
+    "weekend homes near gurugram",
   ],
+
   informational: [
+    "tarudhan valley golf course",
+    "tarudhan valley golf resort manesar",
     "9 hole golf course gurugram",
     "graham cooke golf course india",
     "golf resort near delhi",
     "weekend home near gurgaon",
     "second home near delhi ncr",
+    "golf lifestyle residences in gurugram",
   ],
-  local: ["manesar", "tauru", "dadu", "bissar akbarpur", "gurugram", "naurangpur tauru road"],
-  hindi: ["तरुधन वैली", "गुरुग्राम गोल्फ विला", "मानेसर विला"],
+
+  local: [
+    "manesar",
+    "tauru",
+    "dadu",
+    "bissar akbarpur",
+    "gurugram",
+    "naurangpur tauru road",
+    "golf villas near manesar",
+  ],
+
+  hindi: [
+    "तरुधन वैली",
+    "तरुधन वैली मानेसर",
+    "तरुधन वैली गोल्फ रिजॉर्ट",
+    "गुरुग्राम गोल्फ विला",
+    "मानेसर विला",
+  ],
 } as const;
 
-/** `keywords` meta is ignored by Google; harmless, kept for completeness. */
-const metaKeywords = [...KEYWORDS.primary, ...KEYWORDS.commercial.slice(0, 5)].join(", ");
+/** Keywords meta is retained for completeness; Google does not use it for ranking. */
+const metaKeywords = [
+  ...KEYWORDS.primary,
+  ...KEYWORDS.commercial.slice(0, 6),
+].join(", ");
 
 export function seoMeta() {
   return [
@@ -71,7 +105,8 @@ export function seoMeta() {
     { name: "keywords", content: metaKeywords },
     {
       name: "robots",
-      content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      content:
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
     },
     { name: "geo.region", content: "IN-HR" },
     { name: "geo.placename", content: "Manesar, Gurugram" },
@@ -100,10 +135,16 @@ export function seoMeta() {
 export function seoLinks() {
   return [
     { rel: "canonical", href: `${SITE_URL}/` },
-    { rel: "alternate", hrefLang: "en-IN", href: `${SITE_URL}/` },
-    { rel: "alternate", hrefLang: "x-default", href: `${SITE_URL}/` },
-    // The hero is a CSS background, so the browser can't discover it early. Preloading it
-    // is the single biggest Largest-Contentful-Paint win on this page.
+    {
+      rel: "alternate",
+      hrefLang: "en-IN",
+      href: `${SITE_URL}/`,
+    },
+    {
+      rel: "alternate",
+      hrefLang: "x-default",
+      href: `${SITE_URL}/`,
+    },
     {
       rel: "preload",
       as: "image",
@@ -115,10 +156,8 @@ export function seoLinks() {
 }
 
 /**
- * JSON-LD graph. Deliberately NOT included:
- *  - Review / AggregateRating: the on-page reviews are placeholders. Marking up fake
- *    reviews violates Google's guidelines and can trigger a manual action.
- *  - geo coordinates: add `geo` after copying exact lat/long from Google Maps.
+ * JSON-LD structured data.
+ * No fabricated reviews, ratings or coordinates.
  */
 export function buildJsonLd() {
   const url = `${SITE_URL}/`;
@@ -142,26 +181,40 @@ export function buildJsonLd() {
         description: SEO.description,
         isPartOf: { "@id": `${url}#website` },
         about: { "@id": communityId },
-        primaryImageOfPage: { "@type": "ImageObject", url: SEO.image, width: 1200, height: 630 },
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          url: SEO.image,
+          width: 1200,
+          height: 630,
+        },
         inLanguage: SEO.lang,
       },
       {
         "@type": "GatedResidenceCommunity",
         "@id": communityId,
         name: SITE_NAME,
-        alternateName: ["Tarudhan Valley", "Tarudhan Valley Manesar"],
+        alternateName: [
+          "Tarudhan Valley",
+          "Tarudhan Valley Manesar",
+          "Tarudhan Valley Golf Resort",
+        ],
         description: SEO.ogDescription,
         url,
         image: SEO.image,
         address: {
           "@type": "PostalAddress",
-          streetAddress: "Village Dadu, Tarudhan Valley Golf Resort, Naurangpur–Tauru Road",
+          streetAddress:
+            "Village Dadu, Tarudhan Valley Golf Resort, Naurangpur–Tauru Road",
           addressLocality: "Bissar Akbarpur",
           addressRegion: "Haryana",
           postalCode: "122105",
           addressCountry: "IN",
         },
-        areaServed: ["Manesar", "Gurugram", "Delhi NCR"],
+        areaServed: [
+          "Manesar",
+          "Gurugram",
+          "Delhi NCR",
+        ],
         telephone: "+91-88820-12012",
         amenityFeature: amenities.map((a) => ({
           "@type": "LocationFeatureSpecification",
@@ -170,8 +223,8 @@ export function buildJsonLd() {
         })),
         containsPlace: {
           "@type": "GolfCourse",
-          name: "Tarudhan Valley nine-hole golf course",
-          description: `Nine-hole course designed by ${projectFacts.architect}.`,
+          name: "Tarudhan Valley Nine-Hole Golf Course",
+          description: `Nine-hole golf course designed by ${projectFacts.architect}.`,
         },
       },
       {
@@ -180,14 +233,17 @@ export function buildJsonLd() {
         mainEntity: faqItems.map((f) => ({
           "@type": "Question",
           name: f.question,
-          acceptedAnswer: { "@type": "Answer", text: f.answer },
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: f.answer,
+          },
         })),
       },
     ],
   };
 }
 
-/** Escape "<" so the JSON can't break out of its <script> tag. */
+/** Escape "<" to prevent JSON-LD script-tag injection. */
 export function serializeJsonLd(data: unknown) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }

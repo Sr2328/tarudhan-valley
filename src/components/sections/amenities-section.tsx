@@ -4,10 +4,10 @@ import {
   ArrowLeft, ArrowRight, ArrowUpRight, Building2, Car, Coffee, Droplets, Dumbbell, Flame, HeartPulse,
   Leaf, Lock, MessageCircle, ShieldCheck, ThermometerSun, ToyBrick, Users, Zap, type LucideIcon,
 } from "lucide-react";
+import { whatsappLink } from "@/lib/contact";
 import { reveal } from "@/lib/motion-variants";
 import { SectionLabel } from "./section-label";
-
-const WHATSAPP = "918882012012"; // TODO: confirm this number is on WhatsApp
+import TarudhanLogo from "../../assets/tarudhan-logo.webp";
 
 /* ------------------------------------------------------------------ data */
 type Cat = { title: string; short: string; desc: string; icon: LucideIcon };
@@ -35,13 +35,25 @@ const amenities: Amenity[] = [
 
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.09 } } };
 
+/* Keyframes + the few rules Tailwind can't express (skeleton shimmer, marquee loop). */
 const styles = `
 .am-skel { position:absolute; inset:0; background:linear-gradient(100deg,var(--muted) 30%,color-mix(in oklab,var(--muted) 55%,white) 50%,var(--muted) 70%); background-size:200% 100%; animation:am-shimmer 1.5s ease-in-out infinite; }
 .am-dark .am-skel { background-image:linear-gradient(100deg,oklch(.22 .036 151) 30%,oklch(.31 .04 151) 50%,oklch(.22 .036 151) 70%); }
 @keyframes am-shimmer { to { background-position:-200% 0; } }
 .am-scroll { scrollbar-width:none; -webkit-overflow-scrolling:touch; }
 .am-scroll::-webkit-scrollbar { display:none; }
-@media (prefers-reduced-motion: reduce) { .am-skel { animation:none; } }
+
+/* Marquee: two copies of the row sit side by side; sliding by 50% loops seamlessly. */
+@keyframes am-mq { to { transform: translateX(-50%); } }
+.am-mq { -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); }
+.am-mq-track { display:flex; align-items:center; width:max-content; animation:am-mq var(--am-dur,70s) linear infinite; will-change:transform; }
+.am-mq-track.is-rev { animation-direction:reverse; }
+.am-mq:hover .am-mq-track, .am-mq:focus-within .am-mq-track { animation-play-state:paused; }
+@media (prefers-reduced-motion: reduce) {
+  .am-skel { animation:none; }
+  .am-mq { overflow-x:auto; -webkit-mask-image:none; mask-image:none; scrollbar-width:none; }
+  .am-mq-track { animation:none; }
+}
 `;
 
 /* ------------------------------------------------------------------ image with skeleton + fade-in */
@@ -70,25 +82,117 @@ function Pic({ src, alt, pos = "center", className = "absolute inset-0", imgClas
   );
 }
 
+/* ------------------------------------------------------------------ marquee pieces */
+
+/** One amenity: image on top, title + line below. Glass and cream cards swap colours on hover / touch. */
+function AmenityCard({ a, dark, dup, onPick }: { a: Amenity; dark: boolean; dup: boolean; onPick: () => void }) {
+  const Icon = a.icon;
+  const tone = dark
+    ? "border-white/15 bg-white/[0.07] text-primary-foreground hover:border-transparent hover:bg-card hover:text-foreground"
+    : "border-transparent bg-card text-foreground hover:bg-lime hover:text-deep";
+  return (
+    <a
+      href="#amenity-showcase"
+      onClick={onPick}
+      tabIndex={dup ? -1 : undefined}
+      aria-hidden={dup || undefined}
+      aria-label={dup ? undefined : `${a.title}: view details`}
+      className={`group/card mr-3 flex h-[280px] w-[220px] shrink-0 flex-col rounded-[1.4rem] border p-2.5 transition-all duration-500 hover:-translate-y-1.5 sm:h-[300px] sm:w-[250px] md:mr-4 md:h-[320px] md:w-[280px] ${tone}`}
+    >
+      <span className="relative block h-[54%] overflow-hidden rounded-[1rem]">
+        <Pic src={a.image} alt={dup ? "" : `${a.title} at Tarudhan Valley (illustrative)`} pos={a.pos} imgClass="group-hover/card:scale-110" />
+      </span>
+      <span className="flex min-h-0 flex-1 flex-col px-2 pt-3">
+        <span className="flex items-center gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-lime text-deep"><Icon className="size-4" aria-hidden="true" /></span>
+          <span className="serif-display text-lg leading-tight md:text-xl">{a.title}</span>
+        </span>
+        <span className="mt-2 line-clamp-2 text-[13px] leading-5 opacity-70">{a.desc}</span>
+      </span>
+    </a>
+  );
+}
+
+/**
+ * Faded brand logo between the cards. On hover or touch it switches to a contrasting colour pair:
+ * the real green-and-gold logo on a cream plate, or a dark logo on a lime plate.
+ */
+function LogoPlate({ on, dark, onLight, onDim }: { on: boolean; dark: boolean; onLight: () => void; onDim: (touch: boolean) => void }) {
+  const plate = on ? (dark ? "scale-105 bg-lime" : "scale-105 bg-[#faf7f0]") : "bg-transparent";
+  // The artwork is dark green, so at rest it is shown as a faded white silhouette on the deep background.
+  const logo = on ? (dark ? "brightness-0" : "") : "brightness-0 invert opacity-[0.2]";
+  return (
+    <div
+      aria-hidden="true"
+      onPointerEnter={(e) => e.pointerType === "mouse" && onLight()}
+      onPointerLeave={(e) => onDim(e.pointerType !== "mouse")}
+      onPointerDown={onLight}
+      className={`mr-3 flex w-[130px] shrink-0 cursor-pointer select-none items-center justify-center rounded-3xl p-3.5 transition-all duration-500 sm:w-[170px] md:mr-4 md:w-[210px] md:p-4 ${plate}`}
+    >
+      <img src={TarudhanLogo} alt="" width={1200} height={372} loading="lazy" decoding="async" draggable={false} className={`w-full transition-all duration-500 ${logo}`} />
+    </div>
+  );
+}
+
+function MarqueeRow({ id, list, reverse = false, flip = false, onPick }: { id: string; list: { a: Amenity; index: number }[]; reverse?: boolean; flip?: boolean; onPick: (index: number) => void }) {
+  const [lit, setLit] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  const light = (key: string) => {
+    window.clearTimeout(timer.current);
+    setLit(key);
+  };
+  // Mouse: dim straight away. Touch: keep the colour for a moment so it can be seen.
+  const dim = (touch: boolean) => {
+    window.clearTimeout(timer.current);
+    if (touch) timer.current = window.setTimeout(() => setLit(null), 1600);
+    else setLit(null);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const renderSet = (copy: 0 | 1) =>
+    list.flatMap(({ a, index }, n) => {
+      const key = `${id}-${copy}-${n}`;
+      const dark = (n + (flip ? 1 : 0)) % 2 === 0;
+      return [
+        <AmenityCard key={`${key}-card`} a={a} dark={dark} dup={copy === 1} onPick={() => onPick(index)} />,
+        <LogoPlate key={`${key}-logo`} on={lit === key} dark={dark} onLight={() => light(key)} onDim={dim} />,
+      ];
+    });
+
+  return (
+    <div className="am-mq overflow-hidden py-2">
+      <div className={`am-mq-track [--am-dur:55s] md:[--am-dur:80s] ${reverse ? "is-rev" : ""}`}>
+        {renderSet(0)}
+        {renderSet(1)}
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ section */
 export function AmenitiesSection() {
   const [active, setActive] = useState(0);
-  const reduce = useReducedMotion();
 
-  const item = amenities[active];
+  const item = amenities[active] ?? amenities[0]!;
   const items = amenities.filter((a) => a.cat === item.cat);
   const idx = items.indexOf(item);
-  const cat = cats[item.cat];
+  const cat = cats[item.cat]!;
   const ItemIcon = item.icon;
 
   const pickCat = (c: number) => setActive(amenities.findIndex((a) => a.cat === c));
   const go = (d: number) => setActive(amenities.indexOf(items[(idx + d + items.length) % items.length]));
 
+  const reduce = useReducedMotion();
   const bandRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: bandRef, offset: ["start end", "end start"] });
   const bandY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-8%", "8%"]);
 
-  const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hi, I'd like to know more about the ${item.title} at Tarudhan Valley.`)}`;
+  const wa = whatsappLink(`Hi, I'd like to know more about the ${item.title} at Tarudhan Valley.`);
+
+  const indexed = amenities.map((a, index) => ({ a, index }));
+  const rowOne = indexed.slice(0, 5);
+  const rowTwo = indexed.slice(5);
 
   return (
     <section id="amenities" className="overflow-hidden bg-secondary/50 py-16 md:py-28">
@@ -116,7 +220,7 @@ export function AmenitiesSection() {
             </motion.p>
             <motion.div variants={reveal} className="mt-6 flex flex-wrap items-center gap-4">
               <a href="#amenity-showcase" className="group inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.98]">
-                Explore amenities <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                Explore amenities <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
               </a>
               <span className="flex items-center gap-3">
                 <span className="flex -space-x-2" aria-hidden="true">
@@ -155,7 +259,7 @@ export function AmenitiesSection() {
         </motion.div>
 
         {/* ============ 3. Dark showcase ============ */}
-        <motion.div id="amenity-showcase" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.1 }} variants={reveal} className="am-dark mt-5 rounded-[1.75rem] bg-deep p-3 text-primary-foreground sm:p-5 md:mt-6 md:p-7">
+        <motion.div id="amenity-showcase" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.1 }} variants={reveal} className="am-dark mt-5 scroll-mt-24 overflow-hidden rounded-[1.75rem] bg-deep p-3 text-primary-foreground sm:p-5 md:mt-6 md:p-7">
           <div className="flex flex-col gap-4 px-1 pb-4 pt-2 md:flex-row md:items-end md:justify-between md:pb-6">
             <div className="min-w-0">
               <p className="text-[11px] uppercase tracking-[0.16em] text-lime">Curated amenities</p>
@@ -219,13 +323,23 @@ export function AmenitiesSection() {
               </div>
 
               <div className="flex items-center gap-2.5">
-                <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-lime px-4 text-sm font-medium text-deep transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.98]">
+                <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-lime px-4 text-sm font-medium text-deep transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.98]">
                   <MessageCircle className="size-4 shrink-0" aria-hidden="true" /> <span className="truncate">Enquire about this</span>
                 </a>
                 <button type="button" onClick={() => go(-1)} aria-label="Previous amenity" className="flex size-12 shrink-0 items-center justify-center rounded-full border border-white/25 transition-colors hover:bg-white/10"><ArrowLeft className="size-4" aria-hidden="true" /></button>
                 <button type="button" onClick={() => go(1)} aria-label="Next amenity" className="flex size-12 shrink-0 items-center justify-center rounded-full border border-white/25 transition-colors hover:bg-white/10"><ArrowRight className="size-4" aria-hidden="true" /></button>
               </div>
             </div>
+          </div>
+
+          {/* Marquee inside the same dark panel: two rows, opposite directions */}
+          <div className="-mx-3 mt-5 border-t border-white/10 pt-5 sm:-mx-5 md:-mx-7 md:mt-7 md:pt-7">
+            <div className="flex flex-col gap-1 px-4 pb-3 sm:px-6 md:flex-row md:items-end md:justify-between md:px-8 md:pb-4">
+              <p className="text-[11px] uppercase tracking-[0.16em] text-lime">Around the community</p>
+              <p className="text-xs text-primary-foreground/55">Hover or tap a card or a logo. The strip pauses while you look.</p>
+            </div>
+            <MarqueeRow id="row1" list={rowOne} onPick={setActive} />
+            <MarqueeRow id="row2" list={rowTwo} reverse flip onPick={setActive} />
           </div>
         </motion.div>
 

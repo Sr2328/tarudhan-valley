@@ -176,9 +176,11 @@ export function AboutSection() {
           <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={reveal} className="flex flex-col justify-between gap-8 lg:py-2">
             <div>
               <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground"><Sparkles className="size-4 text-primary" aria-hidden="true" />About Tarudhan Valley</p>
+
               <p className="mt-4 max-w-xl text-base leading-[1.6] text-muted-foreground md:text-[17px]">
-                The flagship project of Silverglades, Tarudhan Valley spreads across 65 green acres in Manesar, Gurugram, and is described by the developer as India’s first gated golf community. Golf homes are set around a nine-hole course designed by Graham Cooke, alongside apartments, villas and Balinese-style wooden cottages.
+                Spread across 65 lush green acres in Manesar, Gurugram, Tarudhan Valley is an exclusive gated golf community surrounded by scenic landscapes and tranquil open spaces. Featuring a nine-hole golf course designed by Graham Cooke, the destination offers an exceptional blend of golf homes, luxury villas, apartments and Balinese-inspired wooden cottages.
               </p>
+
             </div>
             <div className="flex items-center gap-4 border-t border-border pt-5">
               <span className="flex -space-x-2" aria-hidden="true">
@@ -186,7 +188,13 @@ export function AboutSection() {
                   <span key={letter} className={`flex size-10 items-center justify-center rounded-full border-2 border-background text-sm font-medium ${i === 0 ? "bg-primary text-primary-foreground" : "bg-lime text-deep"}`}>{letter}</span>
                 ))}
               </span>
-              <p className="text-sm leading-5 text-muted-foreground"><strong className="font-medium text-foreground">Developed by Silverglades</strong><br />Nine-hole course by Graham Cooke</p>
+              <p className="text-sm leading-5 text-muted-foreground">
+                <strong className="font-medium text-foreground">
+                  Tarudhan Valley Golf Resort
+                </strong>
+                <br />
+                Nine-hole golf course by Graham Cooke
+              </p>
             </div>
           </motion.div>
         </div>

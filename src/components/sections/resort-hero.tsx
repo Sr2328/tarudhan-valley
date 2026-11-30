@@ -116,9 +116,9 @@ export function ResortHero() {
         </motion.a>
       </div>
 
-      <a href="#overview" className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-primary-foreground/75 xl:flex">
+      {/* <a href="#overview" className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-primary-foreground/75 xl:flex">
         <span>Scroll</span><span className="scroll-line" aria-hidden="true" /><ArrowDown className="size-3" />
-      </a>
+      </a> */}
     </section>
   );
 }

@@ -1,30 +1,379 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
-import { homes } from "@/lib/tarudhan-data";
+import { ArrowUpRight, Check, MessageCircle, Phone, X } from "lucide-react";
+import { reveal } from "@/lib/motion-variants";
 import { SectionLabel } from "./section-label";
 
-export function ResidencesSection() {
+const CONTACT = {
+  phone: "+919999012392",
+  whatsapp: "919999012392", // TODO: confirm this number is on WhatsApp
+};
+
+type Spec = [string, string];
+
+type Home = {
+  key: string;
+  number: string;
+  title: string;
+  detail: string;
+  src: string; // TODO: replace with each home's own photo, e.g. /images/residences/studio.webp
+  pos: string;
+  alt: string;
+  about: string;
+  facts: Spec[];
+  highlights: string[];
+  variants?: { name: string; rows: Spec[] }[];
+};
+
+/* ------------------------------------------------------------------ the three homes */
+const homes: Home[] = [
+  {
+    key: "studio",
+    number: "01",
+    title: "Studio Apartments",
+    detail: "950 – 1,100 sq ft",
+    src: "/images/tarudhan-pool.webp",
+    pos: "center",
+    alt: "Illustrative view of the pool area near the studio apartments at Tarudhan Valley",
+    about: "Compact, easy living close to the pool and the clubhouse. A smart pick for weekend stays, second homes and flexible use.",
+    facts: [["Type", "Studio apartment"], ["Property size", "950 – 1,100 sq ft"], ["Status", "Completed"], ["Pricing", "On request"], ["Community", "65-acre gated"], ["Location", "Manesar, Gurugram"]],
+    highlights: ["Compact, low-maintenance living", "Close to the pool and clubhouse", "Suits weekend and second-home use", "Confirm permitted use with the developer"],
+  },
+  {
+    key: "orchard",
+    number: "02",
+    title: "Orchard Homes",
+    detail: "Bali style · 3,500 sq ft",
+    src: "/images/tarudhan-hero.webp",
+    pos: "62% 55%",
+    alt: "Illustrative view of Orchard Homes set among trees at Tarudhan Valley",
+    about: "Bali-style homes set among the greens, with generous living space and a calm, leafy outlook inside the gated community.",
+    facts: [["Style", "Bali style"], ["Property size", "3,500 sq ft"], ["Plot size", "1,000 sq yd"], /* TODO: confirm plot size and unit */["Status", "Completed"], ["Pricing", "On request"], ["Location", "Manesar, Gurugram"]],
+    highlights: ["Bali-inspired architecture", "Set among landscaped greens", "Inside a gated golf community", "Clubhouse, spa and pool nearby"],
+  },
+  {
+    key: "villas",
+    number: "03",
+    title: "Golf Villas",
+    detail: "2 & 3 BHK by the course",
+    src: "/images/tarudhan-villa.webp",
+    pos: "center",
+    alt: "Illustrative view of a golf villa at Tarudhan Valley",
+    about: "Independent 2 BHK and 3 BHK villas set along the nine-hole course, with private plots and room to make the home your own.",
+    facts: [["Layouts", "2 BHK · 3 BHK"], ["Size range", "2,600 – 3,200 sq ft"], ["Plot range", "250 – 350 sq yd"], ["Status", "Completed"], ["Pricing", "On request"], ["Location", "Manesar, Gurugram"]],
+    highlights: ["Beside a nine-hole course by Graham Cooke", "Independent villas on private plots", "Driving range within the community", "Gated, landscaped surroundings"],
+    variants: [
+      { name: "2 BHK villa", rows: [["Property size", "2,600 sq ft"], ["Plot size", "250 sq yd"]] },
+      { name: "3 BHK villa", rows: [["Property size", "3,200 sq ft"], ["Plot size", "350 sq yd"]] },
+    ],
+  },
+];
+
+/* TODO: swap for real photos, e.g. /images/residences/studio-2.webp */
+const extraShots = [
+  { src: "/images/tarudhan-course.webp", pos: "center", label: "The course" },
+  { src: "/images/tarudhan-pool.webp", pos: "50% 55%", label: "The pool" },
+  { src: "/images/tarudhan-hero.webp", pos: "62% 55%", label: "The grounds" },
+];
+
+const styles = `
+.res-skel { position:absolute; inset:0; background:linear-gradient(100deg,oklch(.22 .036 151) 30%,oklch(.31 .04 151) 50%,oklch(.22 .036 151) 70%); background-size:200% 100%; animation:res-shimmer 1.5s ease-in-out infinite; }
+@keyframes res-shimmer { to { background-position:-200% 0; } }
+.res-hide { scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.res-hide::-webkit-scrollbar { display:none; }
+.res-field { height:3rem; width:100%; border-radius:0.75rem; border:1px solid rgb(255 255 255 / 0.2); background:rgb(255 255 255 / 0.1); padding:0 0.9rem; font-size:14px; color:#fff; outline:none; transition:border-color .3s, background-color .3s; }
+.res-field::placeholder { color:rgb(255 255 255 / 0.45); }
+.res-field:focus { border-color:var(--lime); background:rgb(255 255 255 / 0.15); }
+@media (prefers-reduced-motion: reduce) { .res-skel { animation:none; } }
+`;
+
+/* image with shimmer + fade-in */
+function Pic({ src, alt, pos = "center", className = "", eager = false }: { src: string; alt: string; pos?: string; className?: string; eager?: boolean }) {
+  const [ok, setOk] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (ref.current?.complete && ref.current.naturalWidth) setOk(true);
+  }, [src]);
   return (
-    <section id="residences" className="bg-background py-24 md:py-32">
-      <div className="mx-auto max-w-[1520px] px-6 md:px-12 lg:px-16">
-        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-          <div><SectionLabel>Room to make your own</SectionLabel><h2 className="serif-display mt-4 text-5xl leading-tight md:text-7xl">Space to belong.</h2></div>
-          <p className="max-w-sm pb-2 text-sm leading-6 text-muted-foreground">Studios and independent villas, set against the easy rhythm of the greens.</p>
+    <>
+      {!ok && <span className="res-skel" aria-hidden="true" />}
+      <img
+        ref={ref}
+        src={src}
+        alt={alt}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        draggable={false}
+        onLoad={() => setOk(true)}
+        onError={() => setOk(true)}
+        style={{ objectPosition: pos }}
+        className={`transition-[opacity,transform] duration-700 ease-out ${ok ? "opacity-100" : "opacity-0"} ${className}`}
+      />
+    </>
+  );
+}
+
+function Specs({ rows }: { rows: Spec[] }) {
+  return (
+    <dl className="grid grid-cols-2 gap-2.5">
+      {rows.map(([l, v]) => (
+        <div key={l} className="min-w-0 rounded-xl bg-muted/70 p-3">
+          <dt className="text-[11px] font-medium uppercase tracking-[0.14em] text-primary/70">{l}</dt>
+          <dd className="mt-1 break-words text-base font-medium leading-snug">{v}</dd>
         </div>
-        <div className="mt-12 grid gap-5 md:mt-16 md:grid-cols-3 md:gap-6">
-          {homes.map((home, index) => (
-            <motion.a key={home.number} href="#location" initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ delay: index * 0.12, duration: 0.8 }} className={`home-card group relative isolate block overflow-hidden rounded-[1.25rem] bg-deep text-primary-foreground ${index === 1 ? "md:mt-10" : ""}`}>
-              <img src={home.src} alt={home.alt} loading="lazy" width={912} height={1200} className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 -z-10 bg-image-scrim" />
-              <div className="flex min-h-[390px] flex-col justify-between p-5 sm:min-h-[470px] md:min-h-[530px] md:p-7">
-                <div className="flex justify-between"><span className="rounded-full border border-primary-foreground/50 bg-deep/25 px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] backdrop-blur-sm">Residence {home.number}</span><span className="flex size-10 items-center justify-center rounded-full border border-primary-foreground/45 transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><ArrowUpRight className="size-4" /></span></div>
-                <div><p className="text-[12px] uppercase tracking-[0.17em] text-primary-foreground/75">{home.detail}</p><h3 className="serif-display mt-2 text-4xl leading-tight md:text-[2.8rem]">{home.title}</h3></div>
+      ))}
+    </dl>
+  );
+}
+
+/* ------------------------------------------------------------------ details page */
+function DetailPage({ home, onClose }: { home: Home; onClose: () => void }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [err, setErr] = useState("");
+  const [sent, setSent] = useState(false);
+
+  const wa = (m: string) => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(m)}`;
+  const waGeneral = wa(`Hi, I'd like details about ${home.title} at Tarudhan Valley.`);
+  const tel = `tel:${CONTACT.phone}`;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    scroller.current?.scrollTo(0, 0);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (name.trim().length < 2) return setErr("Please enter your name.");
+    if (phone.replace(/\D/g, "").length < 10) return setErr("Please enter a valid 10-digit number.");
+    setErr("");
+    window.open(wa(`Hi, please call me back about ${home.title} at Tarudhan Valley.\nName: ${name.trim()}\nPhone: ${phone.trim()}`), "_blank", "noopener");
+    setSent(true);
+  };
+
+  return (
+    <motion.div
+      ref={scroller}
+      data-lenis-prevent
+      role="dialog"
+      aria-modal="true"
+      aria-label={home.title}
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-0 z-[95] overflow-y-auto overscroll-contain bg-background"
+    >
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-[#faf7f0]/95 px-4 py-3 backdrop-blur md:px-10">
+        <button type="button" onClick={onClose} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0c3b25] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#faf7f0]">
+          <X className="size-4" aria-hidden="true" /> Close
+        </button>
+        <p className="serif-display min-w-0 truncate text-base text-[#0c3b25] md:text-lg">{home.title}</p>
+        <div className="hidden gap-2 md:flex">
+          <a href={tel} className="inline-flex h-10 items-center gap-2 rounded-full bg-lime px-4 text-sm font-medium text-deep"><Phone className="size-4" aria-hidden="true" />Call</a>
+          <a href={waGeneral} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0c3b25] px-4 text-sm font-medium text-[#faf7f0]"><MessageCircle className="size-4" aria-hidden="true" />WhatsApp</a>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <div className="relative h-[44svh] min-h-[270px] w-full overflow-hidden bg-deep md:h-[54vh]">
+        <Pic src={home.src} alt={home.alt} pos={home.pos} eager className="absolute inset-0 size-full object-cover" />
+        <div className="bg-image-scrim absolute inset-0" />
+        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1280px] px-5 pb-6 text-white md:px-10 md:pb-10">
+          <p className="text-xs uppercase tracking-[0.18em] text-lime">Residence {home.number}</p>
+          <h1 className="serif-display mt-2 text-[clamp(2rem,1.2rem+3.6vw,4.25rem)] leading-[1]">{home.title}</h1>
+          <p className="mt-2 text-sm text-white/80 md:text-base">{home.detail}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {home.facts.slice(0, 3).map(([l, v]) => (
+              <span key={l} className="rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-xs backdrop-blur-md md:text-sm"><span className="text-white/65">{l}: </span>{v}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-10 pb-32 md:px-10 md:py-14 lg:grid-cols-[1.5fr_1fr] lg:gap-14 lg:pb-14">
+        <div className="min-w-0">
+          <p className="text-base leading-7 text-muted-foreground md:text-lg md:leading-8">{home.about}</p>
+
+          <h2 className="serif-display mt-10 text-2xl md:text-3xl">Around the home</h2>
+          <div className="res-hide -mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+            {extraShots.map((s) => (
+              <figure key={s.label} className="group relative h-44 w-[72%] shrink-0 snap-start overflow-hidden rounded-2xl bg-deep sm:w-[48%] md:h-40 md:w-auto">
+                <Pic src={s.src} alt={`${s.label} at Tarudhan Valley (illustrative)`} pos={s.pos} className="size-full object-cover group-hover:scale-105" />
+                <figcaption className="absolute bottom-2.5 left-3 rounded-full bg-black/35 px-2.5 py-1 text-[11px] text-white backdrop-blur-md">{s.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+
+          <h2 className="serif-display mt-10 text-2xl md:text-3xl">Key details</h2>
+          <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-3">
+            {home.facts.map(([l, v]) => (
+              <div key={l} className="min-w-0 bg-card p-4 md:p-5">
+                <dt className="text-[11px] font-medium uppercase tracking-[0.14em] text-primary/70">{l}</dt>
+                <dd className="serif-display mt-1.5 break-words text-lg md:text-xl">{v}</dd>
               </div>
-            </motion.a>
+            ))}
+          </dl>
+
+          {home.variants && (
+            <>
+              <h2 className="serif-display mt-10 text-2xl md:text-3xl">Layouts &amp; sizes</h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                {home.variants.map((v) => (
+                  <div key={v.name} className="rounded-2xl border border-border bg-card p-4 md:p-5">
+                    <p className="serif-display mb-3 text-xl">{v.name}</p>
+                    <Specs rows={v.rows} />
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          <h2 className="serif-display mt-10 text-2xl md:text-3xl">Highlights</h2>
+          <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+            {home.highlights.map((h) => (
+              <li key={h} className="flex items-start gap-3 rounded-xl border border-border bg-card p-3.5 text-sm">
+                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-lime text-deep"><Check className="size-3" aria-hidden="true" /></span>
+                {h}
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-10 text-[12px] leading-5 text-muted-foreground">
+            Residence imagery is illustrative. Sizes are indicative and may change; please confirm availability and specifications with the developer.
+          </p>
+        </div>
+
+        {/* Enquiry card */}
+        <aside className="h-fit rounded-3xl bg-deep p-5 text-primary-foreground md:p-7 lg:sticky lg:top-24">
+          {sent ? (
+            <div className="py-6 text-center" role="status" aria-live="polite">
+              <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-lime text-deep"><Check className="size-6" aria-hidden="true" /></span>
+              <h2 className="serif-display mt-4 text-2xl">Thank you{name.trim() ? `, ${name.trim().split(" ")[0]}` : ""}.</h2>
+              <p className="mt-2 text-sm text-primary-foreground/75">Your enquiry is ready in WhatsApp. Press send there and we&apos;ll be in touch.</p>
+              <button type="button" onClick={() => setSent(false)} className="mt-4 text-xs uppercase tracking-[0.14em] text-lime underline-offset-4 hover:underline">Send another</button>
+            </div>
+          ) : (
+            <>
+              <h2 className="serif-display text-2xl md:text-3xl">Request a quick call</h2>
+              <p className="mt-2 text-sm text-primary-foreground/70">Share your number and our team will call you about {home.title}.</p>
+              <form onSubmit={submit} className="mt-5 space-y-3" noValidate>
+                <input className="res-field" placeholder="Your name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" />
+                <input className="res-field" placeholder="Phone number" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} aria-label="Phone number" />
+                {err && <p className="text-xs text-red-300" role="alert">{err}</p>}
+                <button type="submit" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-lime text-sm font-medium text-deep transition-transform active:scale-[0.98]">
+                  <Phone className="size-4" aria-hidden="true" /> Request call back
+                </button>
+              </form>
+              <div className="my-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.14em] text-primary-foreground/50"><span className="h-px flex-1 bg-white/15" />or<span className="h-px flex-1 bg-white/15" /></div>
+              <a href={waGeneral} target="_blank" rel="noreferrer" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-white/30 text-sm font-medium transition-colors hover:bg-white/10"><MessageCircle className="size-4" aria-hidden="true" /> Chat on WhatsApp</a>
+              <a href={tel} className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-white/30 text-sm font-medium transition-colors hover:bg-white/10"><Phone className="size-4" aria-hidden="true" /> Call now</a>
+            </>
+          )}
+        </aside>
+      </div>
+
+      {/* Mobile sticky CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-border bg-[#faf7f0] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+        <a href={tel} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-lime text-sm font-medium text-deep"><Phone className="size-4" aria-hidden="true" />Quick call</a>
+        <a href={waGeneral} target="_blank" rel="noreferrer" className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#0c3b25] text-sm font-medium text-[#faf7f0]"><MessageCircle className="size-4" aria-hidden="true" />WhatsApp</a>
+      </div>
+    </motion.div>
+  );
+}
+
+/* ------------------------------------------------------------------ section */
+export function ResidencesSection() {
+  const [active, setActive] = useState<Home | null>(null);
+  const lastTrigger = useRef<HTMLElement | null>(null);
+
+  /* the details page has its own address (#residence-studio) so Back works and links can be shared */
+  useEffect(() => {
+    const sync = () => {
+      const m = window.location.hash.match(/^#residence-([a-z]+)$/);
+      setActive(m ? homes.find((h) => h.key === m[1]) ?? null : null);
+    };
+    sync();
+    window.addEventListener("popstate", sync);
+    window.addEventListener("hashchange", sync);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("hashchange", sync);
+    };
+  }, []);
+
+  const open = (home: Home, el: HTMLElement) => {
+    lastTrigger.current = el;
+    window.history.pushState({ d: 1 }, "", `#residence-${home.key}`);
+    setActive(home);
+  };
+
+  const close = useCallback(() => {
+    if (window.history.state?.d) window.history.back();
+    else {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      setActive(null);
+    }
+    setTimeout(() => lastTrigger.current?.focus(), 0);
+  }, []);
+
+  return (
+    <section id="residences" className="overflow-hidden bg-background py-16 md:py-28">
+      <style>{styles}</style>
+      <div className="mx-auto max-w-[1520px] px-5 sm:px-8 md:px-12 lg:px-16">
+        <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={reveal} className="flex flex-col justify-between gap-4 md:flex-row md:items-end md:gap-5">
+          <div className="min-w-0">
+            <SectionLabel>Room to make your own</SectionLabel>
+            <h2 className="serif-display mt-4 text-[clamp(2.4rem,1.4rem+4.6vw,4.75rem)] leading-[1]">Space to belong.</h2>
+          </div>
+          <p className="max-w-sm pb-1 text-sm leading-6 text-muted-foreground md:pb-2 md:text-[15px]">Studio apartments, Orchard Homes and Golf Villas, set against the easy rhythm of the greens. Tap a home for sizes and details.</p>
+        </motion.div>
+
+        <div className="mt-9 grid gap-4 sm:grid-cols-2 md:mt-14 md:gap-6 lg:grid-cols-3">
+          {homes.map((home, index) => (
+            <motion.button
+              key={home.key}
+              type="button"
+              onClick={(e) => open(home, e.currentTarget)}
+              aria-label={`${home.title}: view details`}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ delay: (index % 3) * 0.12, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              className={`home-card group relative isolate block w-full overflow-hidden rounded-[1.25rem] bg-deep text-left text-primary-foreground ${index === 1 ? "lg:mt-10" : ""} ${index === 2 ? "sm:col-span-2 lg:col-span-1" : ""}`}
+            >
+              <Pic src={home.src} alt={home.alt} pos={home.pos} className="absolute inset-0 -z-20 size-full object-cover group-hover:scale-105" />
+              <div className="bg-image-scrim absolute inset-0 -z-10" />
+              <div className="flex min-h-[400px] flex-col justify-between p-5 sm:min-h-[460px] md:min-h-[520px] md:p-7">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="rounded-full border border-primary-foreground/50 bg-deep/25 px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] backdrop-blur-sm">Residence {home.number}</span>
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-primary-foreground/55 transition-all duration-500 group-hover:rotate-45 group-hover:border-transparent group-hover:bg-lime group-hover:text-deep">
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </span>
+                </div>
+                <div>
+                  <p className="text-[12px] uppercase tracking-[0.17em] text-primary-foreground/75">{home.detail}</p>
+                  <h3 className="serif-display mt-2 text-[clamp(2rem,1.6rem+1.2vw,2.8rem)] leading-tight">{home.title}</h3>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-lime">
+                    View details <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  </span>
+                </div>
+              </div>
+            </motion.button>
           ))}
         </div>
+
         <p className="mt-5 text-[12px] leading-5 text-muted-foreground">Residence imagery is illustrative. Please confirm availability and specifications with the developer.</p>
       </div>
+
+      {active && <DetailPage home={active} onClose={close} />}
     </section>
   );
 }

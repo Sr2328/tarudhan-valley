@@ -109,9 +109,11 @@ export function OverviewSection() {
           </div>
         </div>
 
+
         <p className="mt-3 max-w-3xl text-[11px] leading-4 text-muted-foreground md:mt-4 md:text-[12px] md:leading-5">
-          Silverglades lists 65 acres for the gated golf community. Lemon Tree’s fact sheet describes its separate resort property as approximately 72 acres. Figures refer to distinct property descriptions.
+          Tarudhan Valley spans approximately 65 acres in Manesar, Gurugram, featuring a gated golf community surrounded by landscaped greens, luxury villas and resort-style living.
         </p>
+
       </div>
     </section>
   );

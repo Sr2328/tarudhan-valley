@@ -140,7 +140,9 @@ export function OverviewSection() {
           <div className="mt-4 h-px w-full bg-border"><div className="overview-progress h-px w-0 bg-primary" /></div>
         </div>
         <p className="mt-5 max-w-3xl text-[12px] leading-5 text-muted-foreground">
-          Silverglades lists 65 acres for the gated golf community. Lemon Tree’s fact sheet describes its separate resort property as approximately 72 acres. Figures refer to distinct property descriptions.
+          Tarudhan Valley features a 65-acre gated golf community, while the
+          associated resort property spans approximately 72 acres. These figures
+          refer to two distinct property descriptions.
         </p>
       </div>
     </section>
@@ -314,9 +316,11 @@ export function LocationSection() {
             <div><span className="text-[12px] uppercase tracking-[0.17em] text-muted-foreground">The address</span><address className="mt-4 max-w-md text-sm not-italic leading-7 text-foreground">Village Dadu, Tarudhan Valley Golf Resort,<br />Naurangpur–Tauru Road,<br />Bissar Akbarpur, Haryana 122105,<br />India.</address></div>
             <div className="mt-9 border-t border-border pt-6">
               <p className="text-[12px] uppercase tracking-[0.16em] text-muted-foreground">Ask about a visit</p>
-              <p className="serif-display mt-2 text-3xl">Speak with Silverglades.</p>
+              <p className="serif-display mt-2 text-3xl"><p className="serif-display mt-2 text-3xl">
+                Discover Tarudhan Valley.
+              </p></p>
               <p className="mt-1 text-xs text-muted-foreground">Sales enquiries · Current availability</p>
-              <Button asChild className="group mt-5 h-12 rounded-full bg-primary px-6 text-sm text-primary-foreground hover:bg-primary/90"><a href="tel:+918882012012">Call +91 88820 12012 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></a></Button>
+              <Button asChild className="group mt-5 h-12 rounded-full bg-primary px-6 text-sm text-primary-foreground hover:bg-primary/90"><a href="tel:+918882012012">Call +91 9999012392 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></a></Button>
             </div>
           </div>
           <div className="map-frame relative min-h-[320px] overflow-hidden rounded-[1.25rem] border border-border bg-muted md:min-h-[430px]">
@@ -379,7 +383,7 @@ export function ResortFooter() {
         <div className="grid gap-10 border-b border-primary-foreground/15 pb-10 md:grid-cols-[1.2fr_0.8fr_1fr]">
           <a href="#top" className="flex items-start gap-3"><span className="serif-display flex size-10 items-center justify-center rounded-full border border-primary-foreground/50 text-2xl">T</span><span><span className="serif-display block text-2xl">Tarudhan Valley</span><span className="mt-1 block text-[11px] uppercase tracking-[0.18em] text-primary-foreground/55">Golf Resort · Manesar</span></span></a>
           <div><span className="text-[11px] uppercase tracking-[0.16em] text-primary-foreground/55">Around the valley</span><nav aria-label="Footer navigation" className="mt-4 grid grid-cols-2 gap-x-5 gap-y-3">{footerLinks.map(([label, id]) => <a key={id} href={`#${id}`} className="text-xs text-primary-foreground/80 transition-colors hover:text-primary">{label}</a>)}</nav></div>
-          <div><span className="text-[11px] uppercase tracking-[0.16em] text-primary-foreground/55">Plan a conversation</span><a href="tel:+918882012012" className="mt-4 flex w-fit items-center gap-2 text-sm">+91 88820 12012 <ArrowUpRight className="size-3.5 text-primary" /></a><p className="mt-2 max-w-xs text-[12px] leading-5 text-primary-foreground/55">Silverglades sales enquiry · Call to confirm current availability.</p><p className="mt-4 max-w-xs text-[12px] leading-5 text-primary-foreground/70">Village Dadu, Naurangpur–Tauru Road,<br />Bissar Akbarpur, Haryana 122105, India.</p></div>
+          <div><span className="text-[11px] uppercase tracking-[0.16em] text-primary-foreground/55">Plan a conversation</span><a href="tel:+918882012012" className="mt-4 flex w-fit items-center gap-2 text-sm">+91 9999012392 <ArrowUpRight className="size-3.5 text-primary" /></a><p className="mt-2 max-w-xs text-[12px] leading-5 text-primary-foreground/55">Silverglades sales enquiry · Call to confirm current availability.</p><p className="mt-4 max-w-xs text-[12px] leading-5 text-primary-foreground/70">Village Dadu, Naurangpur–Tauru Road,<br />Bissar Akbarpur, Haryana 122105, India.</p></div>
         </div>
         <p className="serif-display overflow-hidden py-7 text-center lowercase text-[clamp(2rem,8vw,7rem)] leading-none text-primary-foreground/15 md:py-9">TARUDHAN VALLEY</p>
         <div className="flex flex-col gap-3 border-t border-primary-foreground/15 pt-5 text-[11px] leading-5 text-primary-foreground/55 md:flex-row md:items-start md:justify-between"><p className="max-w-3xl">Information is based on publicly available developer and operator sources; please verify details before purchase. Residence imagery is illustrative, and reviews are unverified placeholders.</p><span className="shrink-0">Manesar · Haryana · India</span></div>

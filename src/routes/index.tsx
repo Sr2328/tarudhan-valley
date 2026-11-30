@@ -52,7 +52,7 @@ function Index() {
         <StatementSection />
         <ResidencesSection />
         <AmenitiesSection />
-        <GolfSection />
+        {/* <GolfSection /> */}
         <InterludeSection />
         <GallerySection />
         <LocationSection />
