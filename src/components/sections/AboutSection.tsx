@@ -4,6 +4,14 @@ import { ArrowUpRight, Building2, Flag, Hotel, Home, KeyRound, MapPin, ShieldChe
 import { reveal } from "@/lib/motion-variants";
 import { residences } from "@/lib/residences";
 import { SectionLabel } from "./section-label";
+import TarudhanHotel from "../../assets/Tarudhan-hotel.png";
+import TarudhanAerial from "../../assets/Tarudhan-Aerial.png"
+import TarudhanArea from "../../assets/Tarudhan-area.png"
+import Tarudhanfront from "../../assets/Tarudhan-hotel-front.png"
+import TarudhanVilla from "../../assets/Tarudhan-Villas-new.png"
+import TarudhanCourse from "../../assets/Tarudhan-golf.png"
+import TarudhanAll from "../../assets/645200c9-33d2-4771-8d1c-4ca2b77d3ab8 (1).png"
+import TarudhanValley from "/images/tarudhan-hero.webp"
 
 /* ------------------------------------------------------------------ data
  * Facts come from the developer's project page and the hotel operator's fact sheet.
@@ -35,7 +43,7 @@ const features: Feature[] = [
     tag: "Investment",
     title: "Strong ROI potential",
     text: "Limited inventory: 141 units across 65 acres in a golf-led community. Ask for current pricing and resale data; returns are not guaranteed.",
-    src: "/images/tarudhan-hero.webp",
+    src: TarudhanAerial,
     pos: "70% 45%",
     alt: "Illustrative aerial view of the Tarudhan Valley community",
     shape: SHAPES.arch,
@@ -45,7 +53,7 @@ const features: Feature[] = [
     tag: "Commercial",
     title: "Commercial & hospitality scope",
     text: "A resort hotel, conferencing facilities and banquet lawns on site support events and hospitality use. Confirm permitted use for each unit.",
-    src: "/images/tarudhan-pool.webp",
+    src: TarudhanArea,
     pos: "40% 60%",
     alt: "Illustrative view of the resort leisure area",
     shape: SHAPES.leaf,
@@ -55,7 +63,7 @@ const features: Feature[] = [
     tag: "Ready",
     title: "Ready to move",
     text: "The community is completed, so you can move in or put the home to use without waiting on construction timelines.",
-    src: "/images/tarudhan-villa.webp",
+    src: TarudhanVilla,
     pos: "80% 55%",
     alt: "Illustrative view of a completed villa",
     shape: SHAPES.soft,
@@ -65,7 +73,7 @@ const features: Feature[] = [
     tag: "Hospitality",
     title: "Branded hotel on site",
     text: "Lemon Tree Hotels operates the resort hotel, bringing an established hospitality name into the valley.",
-    src: "/images/tarudhan-course.webp",
+    src: Tarudhanfront,
     pos: "20% 50%",
     alt: "Illustrative view across the course towards the resort",
     shape: SHAPES.scoop,
@@ -75,7 +83,7 @@ const features: Feature[] = [
     tag: "Lifestyle",
     title: "Golf lifestyle, built in",
     text: "A nine-hole course by Graham Cooke and a driving range: the draw for weekend-home and second-home buyers.",
-    src: "/images/tarudhan-course.webp",
+    src: TarudhanCourse,
     pos: "center",
     alt: "Illustrative view of the nine-hole golf course",
     shape: SHAPES.arch,
@@ -85,7 +93,7 @@ const features: Feature[] = [
     tag: "Choice",
     title: "A home for every plan",
     text: "Studio apartments, villas and Balinese-style wooden cottages suit different budgets, uses and stages of life.",
-    src: "/images/tarudhan-villa.webp",
+    src: TarudhanAll,
     pos: "25% 60%",
     alt: "Illustrative view of villa terraces",
     shape: SHAPES.leaf,
@@ -95,7 +103,7 @@ const features: Feature[] = [
     tag: "Community",
     title: "Gated, green, amenity-rich",
     text: "65 landscaped acres with a clubhouse, spa, swimming pool and sports facilities inside a gated community.",
-    src: "/images/tarudhan-hero.webp",
+    src: TarudhanValley,
     pos: "20% 60%",
     alt: "Illustrative view of the landscaped community",
     shape: SHAPES.soft,
@@ -105,7 +113,7 @@ const features: Feature[] = [
     tag: "Location",
     title: "Manesar, Gurugram",
     text: "On Naurangpur–Tauru Road in the Manesar area of Gurugram district, within reach of the wider Delhi NCR.",
-    src: "/images/tarudhan-pool.webp",
+    src: TarudhanHotel,
     pos: "70% 40%",
     alt: "Illustrative view of the valley setting",
     shape: SHAPES.scoop,

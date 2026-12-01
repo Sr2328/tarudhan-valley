@@ -48,7 +48,7 @@ function Index() {
       <main>
         <ResortHero />
         <AboutSection />
-        <OverviewSection />
+        {/* <OverviewSection /> */}
         <StatementSection />
         <ResidencesSection />
         <AmenitiesSection />
