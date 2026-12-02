@@ -1,5 +1,6 @@
+import { useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue, type Variants } from "framer-motion";
 import { ArrowUpRight, Building2, Flag, Hotel, Home, KeyRound, MapPin, ShieldCheck, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
 import { reveal } from "@/lib/motion-variants";
 import { residences } from "@/lib/residences";
@@ -131,6 +132,138 @@ const facts = [
 
 const onProperty = ["Apartments", "Villas", "Balinese-style wooden cottages", "Clubhouse", "Resort hotel", "Conferencing facilities", "Golf driving range"] as const;
 
+/* ------------------------------------------------------------------ motion helpers */
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/** Passes the parent's "hidden / show" state down to the image and caption variants below. */
+const pass: Variants = { hidden: {}, show: {} };
+/** `custom` on the card is a delay in seconds. */
+const wipe: Variants = {
+  hidden: { clipPath: "inset(100% 0% 0% 0%)" },
+  show: (d: number = 0) => ({ clipPath: "inset(0% 0% 0% 0%)", transition: { duration: 1.2, delay: d, ease: EASE } }),
+};
+const settle: Variants = {
+  hidden: { scale: 1.22 },
+  show: (d: number = 0) => ({ scale: 1, transition: { duration: 1.8, delay: d, ease: EASE } }),
+};
+const rise: Variants = {
+  hidden: { opacity: 0, y: 22 },
+  show: (d: number = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.8, delay: d + 0.6, ease: EASE } }),
+};
+
+/**
+ * Headline: every word slides up out of its own mask when the heading scrolls into view.
+ * The observed element is the (unclipped) parent, so the reveal always fires.
+ */
+function RevealWords({ text, delay = 0 }: { text: string; delay?: number }) {
+  return (
+    <motion.span
+      aria-label={text}
+      className="block"
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.5 }}
+      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: delay } } }}
+    >
+      {text.split(" ").map((w, i) => (
+        <span key={`${w}-${i}`} aria-hidden="true" className="inline-block overflow-hidden pb-[0.14em] align-bottom">
+          <motion.span className="inline-block" variants={{ hidden: { y: "112%" }, show: { y: 0, transition: { duration: 0.9, ease: EASE } } }}>
+            {w}&nbsp;
+          </motion.span>
+        </span>
+      ))}
+    </motion.span>
+  );
+}
+
+function Word({ word, i, n, progress, still }: { word: string; i: number; n: number; progress: MotionValue<number>; still: boolean }) {
+  const start = (i / n) * 0.8;
+  const opacity = useTransform(progress, [start, Math.min(start + 0.2, 1)], still ? [1, 1] : [0.16, 1]);
+  return (
+    <>
+      <motion.span style={{ opacity }} className="inline-block">{word}</motion.span>{" "}
+    </>
+  );
+}
+
+/** Statement that fills in word by word as you scroll past it. */
+function ScrollWords({ text, className }: { text: string; className?: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const reduce = useReducedMotion() ?? false;
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.92", "end 0.55"] });
+  const words = text.split(" ");
+  return (
+    <p ref={ref} className={className}>
+      {words.map((w, i) => <Word key={`${w}-${i}`} word={w} i={i} n={words.length} progress={scrollYProgress} still={reduce} />)}
+    </p>
+  );
+}
+
+/**
+ * Image with a shimmer while it loads, a wipe-up reveal, a slow settle-zoom, a gentle scroll
+ * parallax, and a clean fallback (no broken-image icon or alt text) if the file is missing.
+ * Must sit inside a parent that has initial="hidden" whileInView="show" (see HomeCard).
+ */
+function RevealImage({ src, alt, pos, custom = 0 }: { src: string; alt: string; pos: string; custom?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion() ?? false;
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], reduce ? ["0px", "0px"] : ["-32px", "32px"]);
+
+  return (
+    <motion.div ref={ref} variants={wipe} custom={custom} className="absolute inset-0 overflow-hidden bg-deep">
+      {!loaded && !failed && <span className="absolute inset-0 animate-pulse bg-muted/70" aria-hidden="true" />}
+      {failed ? (
+        <span className="absolute inset-0 bg-gradient-to-br from-deep via-primary/80 to-deep" aria-hidden="true" />
+      ) : (
+        <motion.img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          variants={settle}
+          custom={custom}
+          style={{ y, objectPosition: pos }}
+          className={`absolute left-0 top-[-2rem] h-[calc(100%+4rem)] w-full object-cover transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
+    </motion.div>
+  );
+}
+
+type Residence = (typeof residences)[number];
+
+function HomeCard({ r, n, delay, className = "" }: { r: Residence; n: number; delay: number; className?: string }) {
+  return (
+    <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={pass} custom={delay} className={`h-full ${className}`}>
+      <Link
+        to="/residences/$slug"
+        params={{ slug: r.slug }}
+        aria-label={`View details of ${r.title}`}
+        className="group relative block h-full min-h-[260px] overflow-hidden rounded-[1.5rem] bg-deep"
+      >
+        <RevealImage src={r.image} alt={r.imageAlt} pos={r.imagePos} custom={delay} />
+        <div className="bg-image-scrim absolute inset-0" />
+        <motion.span variants={rise} custom={delay} className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-full bg-lime text-deep transition-transform duration-300 group-hover:rotate-45 md:right-4 md:top-4 md:size-11">
+          <ArrowUpRight className="size-4" aria-hidden="true" />
+        </motion.span>
+        <motion.div variants={rise} custom={delay} className="absolute inset-x-0 bottom-0 p-4 text-primary-foreground md:p-5">
+          <span className="block text-[11px] tracking-[0.16em] text-primary-foreground/70">{String(n).padStart(2, "0")}</span>
+          <span className="serif-display mt-1 block text-xl leading-tight md:text-2xl">{r.title}</span>
+          <span className="mt-1 block text-xs text-primary-foreground/80 md:text-[13px]">{r.cardLine}</span>
+          <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.14em] text-lime">View details</span>
+        </motion.div>
+      </Link>
+    </motion.div>
+  );
+}
+
 function FeatureCard({ f, index }: { f: Feature; index: number }) {
   const Icon = f.icon;
   return (
@@ -150,61 +283,74 @@ function FeatureCard({ f, index }: { f: Feature; index: number }) {
   );
 }
 
+/* ------------------------------------------------------------------ section */
+
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.3 },
+  transition: { duration: 0.8, delay, ease: EASE },
+});
+
 export function AboutSection() {
+  // Layout order: the villas are the large feature image; Orchard Homes and Studio Apartments sit beside the text.
+  const [orchard, villas, studio] = [residences[0], residences[1], residences[2]];
+
   return (
     <section id="about" className="relative overflow-hidden bg-background py-20 md:py-28">
       <div className="mx-auto max-w-[1520px] px-6 md:px-12 lg:px-16">
-        {/* ---------- Row 1: three home types + about text ---------- */}
-        <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-stretch lg:gap-12">
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }} variants={{ show: { transition: { staggerChildren: 0.12 } } }} className="grid grid-cols-3 gap-3 md:gap-4">
-            {residences.map((r, i) => (
-              <motion.div key={r.slug} variants={reveal} className="h-full">
-                <Link
-                  to="/residences/$slug"
-                  params={{ slug: r.slug }}
-                  aria-label={`View details of ${r.title}`}
-                  className="group relative block aspect-[3/4] h-full overflow-hidden rounded-2xl bg-deep md:aspect-[4/5] lg:aspect-auto lg:min-h-[320px]"
-                >
-                  <img src={r.image} alt={r.imageAlt} loading="lazy" decoding="async" width={640} height={800} style={{ objectPosition: r.imagePos }} className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110" />
-                  <div className="bg-image-scrim absolute inset-0" />
-                  <span className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-lime text-deep transition-transform duration-300 group-hover:rotate-45 md:right-3 md:top-3 md:size-10">
-                    <ArrowUpRight className="size-4" aria-hidden="true" />
-                  </span>
-                  <div className="absolute inset-x-0 bottom-0 p-3 text-primary-foreground md:p-4">
-                    <span className="block text-[11px] tracking-[0.16em] text-primary-foreground/70">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="serif-display mt-1 block text-[13px] leading-tight sm:text-base md:text-xl">{r.title}</span>
-                    <span className="mt-1 hidden text-xs text-primary-foreground/75 md:block">{r.cardLine}</span>
-                    <span className="mt-2 hidden items-center gap-1 text-[11px] font-medium uppercase tracking-[0.14em] text-lime md:inline-flex">View details</span>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={reveal} className="flex flex-col justify-between gap-8 lg:py-2">
+        {/* ---------- Editorial intro ---------- */}
+        <div className="grid gap-x-10 gap-y-10 lg:grid-cols-[1.2fr_1fr] lg:gap-x-14">
+          {/* Left: headline + large feature image */}
+          <div className="flex min-w-0 flex-col gap-7 md:gap-9">
             <div>
-              <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground"><Sparkles className="size-4 text-primary" aria-hidden="true" />About Tarudhan Valley</p>
-
-              <p className="mt-4 max-w-xl text-base leading-[1.6] text-muted-foreground md:text-[17px]">
-                Spread across 65 lush green acres in Manesar, Gurugram, Tarudhan Valley is an exclusive gated golf community surrounded by scenic landscapes and tranquil open spaces. Featuring a nine-hole golf course designed by Graham Cooke, the destination offers an exceptional blend of golf homes, luxury villas, apartments and Balinese-inspired wooden cottages.
-              </p>
-
+              <motion.p {...fadeUp(0)} className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                <Sparkles className="size-4 text-primary" aria-hidden="true" />About Tarudhan Valley
+              </motion.p>
+              <h2 className="serif-display mt-4 text-[clamp(2.4rem,1.2rem+4.6vw,5rem)] leading-[1.02] tracking-[-0.035em]">
+                <RevealWords text="Live where golf is part of the view." delay={0.1} />
+              </h2>
             </div>
-            <div className="flex items-center gap-4 border-t border-border pt-5">
+            {villas && <HomeCard r={villas} n={2} delay={0.1} className="min-h-[300px] flex-1 sm:min-h-[400px] lg:min-h-[440px]" />}
+          </div>
+
+          {/* Right: two tall cards, about text, scroll-filled statement */}
+          <div className="flex min-w-0 flex-col gap-8 md:gap-10">
+            <div className="grid grid-cols-2 gap-3 md:gap-4">
+              {orchard && <HomeCard r={orchard} n={1} delay={0.2} className="aspect-[3/4]" />}
+              {studio && <HomeCard r={studio} n={3} delay={0.35} className="aspect-[3/4]" />}
+            </div>
+
+            <motion.div {...fadeUp(0.1)} className="grid gap-5 sm:grid-cols-2 sm:gap-8">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-[0.14em] text-foreground">About us</p>
+                <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
+                  Spread across 65 lush green acres in Manesar, Gurugram, Tarudhan Valley is an exclusive gated golf community surrounded by scenic landscapes and tranquil open spaces.
+                </p>
+              </div>
+              <p className="text-[15px] leading-7 text-muted-foreground sm:pt-[1.65rem]">
+                A nine-hole golf course designed by Graham Cooke anchors an exceptional blend of golf homes, luxury villas, apartments and Balinese-inspired wooden cottages.
+              </p>
+            </motion.div>
+
+            <ScrollWords
+              text="Golf homes, a resort hotel and 65 green acres, all in one gated valley."
+              className="serif-display text-[clamp(1.7rem,1rem+2.4vw,3.1rem)] leading-[1.08] tracking-[-0.03em]"
+            />
+
+            <motion.div {...fadeUp(0.1)} className="flex items-center gap-4 border-t border-border pt-5">
               <span className="flex -space-x-2" aria-hidden="true">
                 {["S", "G"].map((letter, i) => (
                   <span key={letter} className={`flex size-10 items-center justify-center rounded-full border-2 border-background text-sm font-medium ${i === 0 ? "bg-primary text-primary-foreground" : "bg-lime text-deep"}`}>{letter}</span>
                 ))}
               </span>
               <p className="text-sm leading-5 text-muted-foreground">
-                <strong className="font-medium text-foreground">
-                  Tarudhan Valley Golf Resort
-                </strong>
+                <strong className="font-medium text-foreground">Tarudhan Valley Golf Resort</strong>
                 <br />
                 Nine-hole golf course by Graham Cooke
               </p>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
         </div>
 
         {/* ---------- Row 2: heading for the key-feature marquee ---------- */}

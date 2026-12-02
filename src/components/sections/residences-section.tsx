@@ -3,7 +3,9 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, Check, MessageCircle, Phone, X } from "lucide-react";
 import { reveal } from "@/lib/motion-variants";
 import { SectionLabel } from "./section-label";
-
+import Orchadhome from "../../assets/Orchand-Homes-Tarudhan.png"
+import Villa from "../../assets/Tarudhan-orchand.png"
+import Studio from "../../assets/Studio-Appartments.png"
 const CONTACT = {
   phone: "+919999012392",
   whatsapp: "919999012392", // TODO: confirm this number is on WhatsApp
@@ -16,6 +18,7 @@ type Home = {
   number: string;
   title: string;
   detail: string;
+  short: string; // one-line teaser under the title on the card
   src: string; // TODO: replace with each home's own photo, e.g. /images/residences/studio.webp
   pos: string;
   alt: string;
@@ -32,7 +35,8 @@ const homes: Home[] = [
     number: "01",
     title: "Studio Apartments",
     detail: "950 – 1,100 sq ft",
-    src: "/images/tarudhan-pool.webp",
+    short: "Easy living beside the pool and clubhouse.",
+    src: Studio,
     pos: "center",
     alt: "Illustrative view of the pool area near the studio apartments at Tarudhan Valley",
     about: "Compact, easy living close to the pool and the clubhouse. A smart pick for weekend stays, second homes and flexible use.",
@@ -44,7 +48,8 @@ const homes: Home[] = [
     number: "02",
     title: "Orchard Homes",
     detail: "Bali style · 3,500 sq ft",
-    src: "/images/tarudhan-hero.webp",
+    short: "Bali-style homes among the greens.",
+    src: Orchadhome,
     pos: "62% 55%",
     alt: "Illustrative view of Orchard Homes set among trees at Tarudhan Valley",
     about: "Bali-style homes set among the greens, with generous living space and a calm, leafy outlook inside the gated community.",
@@ -56,7 +61,8 @@ const homes: Home[] = [
     number: "03",
     title: "Golf Villas",
     detail: "2 & 3 BHK by the course",
-    src: "/images/tarudhan-villa.webp",
+    short: "Private-plot villas along the fairway.",
+    src: Villa,
     pos: "center",
     alt: "Illustrative view of a golf villa at Tarudhan Valley",
     about: "Independent 2 BHK and 3 BHK villas set along the nine-hole course, with private plots and room to make the home your own.",
@@ -349,9 +355,12 @@ export function ResidencesSection() {
               transition={{ delay: (index % 3) * 0.12, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
               className={`home-card group relative isolate block w-full overflow-hidden rounded-[1.25rem] bg-deep text-left text-primary-foreground ${index === 1 ? "lg:mt-10" : ""} ${index === 2 ? "sm:col-span-2 lg:col-span-1" : ""}`}
             >
-              <Pic src={home.src} alt={home.alt} pos={home.pos} className="absolute inset-0 -z-20 size-full object-cover group-hover:scale-105" />
+              {/* clipped wrapper + slightly oversized image: no dark gap can show at the edges */}
+              <div className="absolute inset-0 -z-20 overflow-hidden bg-deep">
+                <Pic src={home.src} alt={home.alt} pos={home.pos} className="absolute left-0 top-[-8%] h-[116%] w-full object-cover group-hover:scale-105" />
+              </div>
               <div className="bg-image-scrim absolute inset-0 -z-10" />
-              <div className="flex min-h-[400px] flex-col justify-between p-5 sm:min-h-[460px] md:min-h-[520px] md:p-7">
+              <div className="flex min-h-[380px] flex-col justify-between p-5 sm:min-h-[440px] md:min-h-[500px] md:p-7 lg:min-h-[540px]">
                 <div className="flex items-start justify-between gap-3">
                   <span className="rounded-full border border-primary-foreground/50 bg-deep/25 px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] backdrop-blur-sm">Residence {home.number}</span>
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-primary-foreground/55 transition-all duration-500 group-hover:rotate-45 group-hover:border-transparent group-hover:bg-lime group-hover:text-deep">
@@ -361,6 +370,7 @@ export function ResidencesSection() {
                 <div>
                   <p className="text-[12px] uppercase tracking-[0.17em] text-primary-foreground/75">{home.detail}</p>
                   <h3 className="serif-display mt-2 text-[clamp(2rem,1.6rem+1.2vw,2.8rem)] leading-tight">{home.title}</h3>
+                  <p className="mt-2 max-w-[30ch] text-sm leading-5 text-primary-foreground/80 md:text-[15px] md:leading-6">{home.short}</p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-lime">
                     View details <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                   </span>
@@ -369,8 +379,6 @@ export function ResidencesSection() {
             </motion.button>
           ))}
         </div>
-
-        <p className="mt-5 text-[12px] leading-5 text-muted-foreground">Residence imagery is illustrative. Please confirm availability and specifications with the developer.</p>
       </div>
 
       {active && <DetailPage home={active} onClose={close} />}
