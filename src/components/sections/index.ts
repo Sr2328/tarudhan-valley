@@ -4,7 +4,10 @@ export { ResortHero } from "./resort-hero";
 export { OverviewSection } from "./overview-section";
 export { StatementSection } from "./statement-section";
 export { ResidencesSection } from "./residences-section";
-export { AmenitiesSection } from "./amenities-section";
+export { AmenitiesIntroSection } from "./AmentiesIntroSection";
+export { AmenitiesMarqueeSection } from "./AmentiesMarqueeSectiion";
+export { AmenitiesGlanceSection } from "./AmenitiesGlanceSection";
+
 export { GolfSection } from "./golf-section";
 export { InterludeSection } from "./interlude-section";
 export { GallerySection } from "./gallery-section";

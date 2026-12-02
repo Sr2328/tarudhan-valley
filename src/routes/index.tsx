@@ -2,7 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import {
   AboutSection,
-  AmenitiesSection,
+  AmenitiesGlanceSection,
+  AmenitiesIntroSection,
+  AmenitiesMarqueeSection,
   FAQSection,
   GallerySection,
   GolfSection,
@@ -51,7 +53,9 @@ function Index() {
         {/* <OverviewSection /> */}
         <StatementSection />
         <ResidencesSection />
-        <AmenitiesSection />
+        <AmenitiesIntroSection />
+        {/* <AmenitiesMarqueeSection /> */}
+        <AmenitiesGlanceSection />
         {/* <GolfSection /> */}
         <InterludeSection />
         <GallerySection />
