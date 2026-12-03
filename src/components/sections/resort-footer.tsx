@@ -286,7 +286,9 @@ export function ResortFooter() {
                   <address className="mt-1.5 not-italic text-[15px] leading-6 text-primary-foreground/80">
                     Village Dadu, Naurangpur–Tauru Road,<br />Bissar Akbarpur, Haryana 122105
                   </address>
-                  <span className="mt-3 inline-block border-b border-lime pb-0.5 text-[13px] font-medium uppercase tracking-[0.14em] text-lime transition-all duration-300 group-hover:pr-3">Get directions</span>
+                  <span className="mt-3 inline-block text-[13px] font-medium uppercase tracking-[0.14em] text-lime transition-all duration-300 group-hover:pr-3">
+                    Get directions
+                  </span>
                 </a>
               </div>
             </motion.div>
