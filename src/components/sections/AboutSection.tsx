@@ -18,15 +18,16 @@ const TarudhanValley = "/images/tarudhan-hero.webp";
 /* =====================================================================
  * UPPER PART: "About + legacy". EDIT ITS CONTENT HERE.
  * Facts come from the developer's project page and the hotel operator's fact sheet.
+ * SEO: verify the 65 acres / 141 units figures with the developer before publishing.
  * ===================================================================== */
 
 const intro = {
-  label: "About Tarudhan Valley",
-  heading: "A legacy, grown on the greens.",
-  aboutTitle: "About us",
+  label: "About Tarudhan Valley Golf Resort",
+  heading: "A gated golf community, grown on the greens.",
+  aboutTitle: "About Tarudhan Valley",
   /** One paragraph: who we are and where the legacy comes from. */
   aboutText:
-    "Spread across 65 lush green acres in Manesar, Gurugram, Tarudhan Valley is an exclusive gated golf community surrounded by scenic landscapes and tranquil open spaces. Described by the developer as India's first gated golf community, it is shaped around a nine-hole course designed by Graham Cooke.",
+    "Spread across 65 lush green acres in Manesar, Gurugram, Tarudhan Valley Golf Resort is an exclusive gated golf community of villas, studio apartments and Balinese-style cottages, set around a nine-hole course designed by Graham Cooke. Developed by Silverglades and described by its developer as India's first gated golf community, it brings a completed residential community together with a clubhouse, spa and a resort hotel operated by Lemon Tree Hotels.",
   statement: "Shaped around nine holes of golf and 65 green acres, in one gated valley.",
 } as const;
 
@@ -34,9 +35,9 @@ type Story = { src: string; alt: string; pos: string; n: string; title: string; 
 
 /** The three pictures: one large, two tall. */
 const stories: { big: Story; tallOne: Story; tallTwo: Story } = {
-  big: { src: TarudhanAerial, alt: "Illustrative aerial view of the Tarudhan Valley community", pos: "70% 45%", n: "01", title: "The valley", line: "65 gated acres in Manesar" },
-  tallOne: { src: TarudhanCourse, alt: "Illustrative view of the nine-hole golf course", pos: "center", n: "02", title: "The course", line: "Nine holes by Graham Cooke" },
-  tallTwo: { src: Tarudhanfront, alt: "Illustrative view of the resort hotel", pos: "20% 50%", n: "03", title: "The resort hotel", line: "Operated by Lemon Tree Hotels" },
+  big: { src: TarudhanAerial, alt: "Illustrative aerial view of the Tarudhan Valley gated golf community in Manesar, Gurugram", pos: "70% 45%", n: "01", title: "The valley", line: "65 gated acres in Manesar" },
+  tallOne: { src: TarudhanCourse, alt: "Illustrative view of the nine-hole golf course at Tarudhan Valley, designed by Graham Cooke", pos: "center", n: "02", title: "The course", line: "Nine holes by Graham Cooke" },
+  tallTwo: { src: Tarudhanfront, alt: "Illustrative view of the Lemon Tree resort hotel at Tarudhan Valley, Manesar", pos: "20% 50%", n: "03", title: "The resort hotel", line: "Operated by Lemon Tree Hotels" },
 };
 
 /** Three short highlights shown in one compact row. */
@@ -73,81 +74,81 @@ const features: Feature[] = [
   {
     icon: TrendingUp,
     tag: "Investment",
-    title: "Strong ROI potential",
-    text: "Limited inventory: 141 units across 65 acres in a golf-led community. Ask for current pricing and resale data; returns are not guaranteed.",
+    title: "Limited inventory, golf-led community",
+    text: "Only 141 units across 65 acres in a golf-led gated community. Ask for current pricing and resale data; returns are not guaranteed.",
     src: TarudhanAerial,
     pos: "70% 45%",
-    alt: "Illustrative aerial view of the Tarudhan Valley community",
+    alt: "Illustrative aerial view of the Tarudhan Valley community in Manesar",
     shape: SHAPES.arch,
   },
   {
     icon: Building2,
     tag: "Commercial",
-    title: "Commercial & hospitality scope",
+    title: "Hospitality and events scope",
     text: "A resort hotel, conferencing facilities and banquet lawns on site support events and hospitality use. Confirm permitted use for each unit.",
     src: TarudhanArea,
     pos: "40% 60%",
-    alt: "Illustrative view of the resort leisure area",
+    alt: "Illustrative view of the resort leisure area at Tarudhan Valley",
     shape: SHAPES.leaf,
   },
   {
     icon: KeyRound,
     tag: "Ready",
-    title: "Ready to move",
+    title: "Ready-to-move villas in Manesar",
     text: "The community is completed, so you can move in or put the home to use without waiting on construction timelines.",
     src: TarudhanVilla,
     pos: "80% 55%",
-    alt: "Illustrative view of a completed villa",
+    alt: "Illustrative view of a completed golf villa at Tarudhan Valley",
     shape: SHAPES.soft,
   },
   {
     icon: Hotel,
     tag: "Hospitality",
-    title: "Branded hotel on site",
+    title: "Lemon Tree resort hotel on site",
     text: "Lemon Tree Hotels operates the resort hotel, bringing an established hospitality name into the valley.",
     src: Tarudhanfront,
     pos: "20% 50%",
-    alt: "Illustrative view across the course towards the resort",
+    alt: "Illustrative view across the golf course towards the Lemon Tree resort at Tarudhan Valley",
     shape: SHAPES.scoop,
   },
   {
     icon: Flag,
     tag: "Lifestyle",
-    title: "Golf lifestyle, built in",
-    text: "A nine-hole course by Graham Cooke and a driving range: the draw for weekend-home and second-home buyers.",
+    title: "Golf course homes, built in",
+    text: "A nine-hole course by Graham Cooke and a driving range: the draw for weekend-home and second-home buyers in Gurugram.",
     src: TarudhanCourse,
     pos: "center",
-    alt: "Illustrative view of the nine-hole golf course",
+    alt: "Illustrative view of the nine-hole golf course at Tarudhan Valley",
     shape: SHAPES.arch,
   },
   {
     icon: Home,
     tag: "Choice",
-    title: "A home for every plan",
+    title: "Villas, studios and cottages",
     text: "Studio apartments, villas and Balinese-style wooden cottages suit different budgets, uses and stages of life.",
     src: TarudhanAll,
     pos: "25% 60%",
-    alt: "Illustrative view of villa terraces",
+    alt: "Illustrative view of villa terraces at Tarudhan Valley",
     shape: SHAPES.leaf,
   },
   {
     icon: ShieldCheck,
     tag: "Community",
-    title: "Gated, green, amenity-rich",
+    title: "Gated community with clubhouse and spa",
     text: "65 landscaped acres with a clubhouse, spa, swimming pool and sports facilities inside a gated community.",
     src: TarudhanValley,
     pos: "20% 60%",
-    alt: "Illustrative view of the landscaped community",
+    alt: "Illustrative view of the landscaped gated community at Tarudhan Valley",
     shape: SHAPES.soft,
   },
   {
     icon: MapPin,
     tag: "Location",
-    title: "Manesar, Gurugram",
+    title: "Naurangpur–Tauru Road, Manesar",
     text: "On Naurangpur–Tauru Road in the Manesar area of Gurugram district, within reach of the wider Delhi NCR.",
     src: TarudhanHotel,
     pos: "70% 40%",
-    alt: "Illustrative view of the valley setting",
+    alt: "Illustrative view of the Tarudhan Valley setting near Manesar",
     shape: SHAPES.scoop,
   },
 ];
@@ -193,11 +194,12 @@ const rise: Variants = {
 /**
  * Headline: every word slides up out of its own mask when the heading scrolls into view.
  * The observed element is the (unclipped) parent, so the reveal always fires.
+ * SEO: the words are real, readable text (no aria-label / aria-hidden), so crawlers and
+ * screen readers both get the heading as normal text.
  */
 function RevealWords({ text, delay = 0 }: { text: string; delay?: number }) {
   return (
     <motion.span
-      aria-label={text}
       className="block"
       initial="hidden"
       whileInView="show"
@@ -205,7 +207,7 @@ function RevealWords({ text, delay = 0 }: { text: string; delay?: number }) {
       variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: delay } } }}
     >
       {text.split(" ").map((w, i) => (
-        <span key={`${w}-${i}`} aria-hidden="true" className="inline-block overflow-hidden pb-[0.14em] align-bottom">
+        <span key={`${w}-${i}`} className="inline-block overflow-hidden pb-[0.14em] align-bottom">
           <motion.span className="inline-block" variants={{ hidden: { y: "112%" }, show: { y: 0, transition: { duration: 0.9, ease: EASE } } }}>
             {w}&nbsp;
           </motion.span>
@@ -296,22 +298,29 @@ function StoryCard({ s, delay, className = "" }: { s: Story; delay: number; clas
   );
 }
 
-function FeatureCard({ f, index }: { f: Feature; index: number }) {
+/**
+ * SEO: the marquee renders every card twice for a seamless loop. The duplicate set is
+ * `decorative`: a plain <div>/<p> with empty alt, so crawlers don't see repeated headings,
+ * repeated images and repeated text.
+ */
+function FeatureCard({ f, index, decorative = false }: { f: Feature; index: number; decorative?: boolean }) {
   const Icon = f.icon;
+  const Wrapper = decorative ? "div" : "article";
+  const Heading = decorative ? "p" : "h3";
   return (
-    <article
+    <Wrapper
       className={`about-feature group relative mr-4 flex min-h-[430px] w-[272px] shrink-0 flex-col justify-end overflow-hidden bg-deep sm:min-h-[470px] sm:w-[310px] lg:min-h-[510px] lg:w-[350px] ${f.shape} ${index % 2 ? "translate-y-6 lg:translate-y-8" : ""}`}
     >
-      <img src={f.src} alt={f.alt} loading="lazy" decoding="async" width={680} height={1000} style={{ objectPosition: f.pos }} className="absolute inset-0 size-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110" />
+      <img src={f.src} alt={decorative ? "" : f.alt} loading="lazy" decoding="async" width={680} height={1000} style={{ objectPosition: f.pos }} className="absolute inset-0 size-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110" />
       <div className="bg-image-scrim absolute inset-0" />
       <span className="absolute left-1/2 top-7 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-md">{f.tag}</span>
       {/* In normal flow with an even margin, so the panel always sits inside the card's rounded corners */}
       <div className="relative m-3 rounded-2xl border border-white/20 bg-black/40 p-4 text-primary-foreground backdrop-blur-md sm:m-4 sm:p-5">
         <span className="flex size-9 items-center justify-center rounded-full bg-lime text-deep"><Icon className="size-4" aria-hidden="true" /></span>
-        <h3 className="serif-display mt-3 text-xl leading-tight sm:text-2xl">{f.title}</h3>
+        <Heading className="serif-display mt-3 text-xl leading-tight sm:text-2xl">{f.title}</Heading>
         <p className="mt-2 text-[13px] leading-5 text-primary-foreground/85">{f.text}</p>
       </div>
-    </article>
+    </Wrapper>
   );
 }
 
@@ -326,7 +335,7 @@ const fadeUp = (delay = 0) => ({
 
 export function AboutSection() {
   return (
-    <section id="about" className="relative overflow-hidden bg-background py-12 sm:py-16 md:py-20">
+    <section id="about" aria-labelledby="about-heading" className="relative overflow-hidden bg-background py-12 sm:py-16 md:py-20">
       <div className="mx-auto max-w-[1520px] px-5 sm:px-8 md:px-12 lg:px-16">
         {/* ---------- About + legacy ---------- */}
         <div className="grid gap-x-10 gap-y-7 lg:grid-cols-[1.15fr_1fr] lg:gap-x-12">
@@ -336,7 +345,7 @@ export function AboutSection() {
               <motion.p {...fadeUp(0)} className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
                 <Sparkles className="size-4 text-primary" aria-hidden="true" />{intro.label}
               </motion.p>
-              <h2 className="serif-display mt-4 text-[clamp(2.1rem,1rem+4vw,4.25rem)] leading-[1.02] tracking-[-0.035em]">
+              <h2 id="about-heading" className="serif-display mt-4 text-[clamp(2.1rem,1rem+4vw,4.25rem)] leading-[1.02] tracking-[-0.035em]">
                 <RevealWords text={intro.heading} delay={0.1} />
               </h2>
             </div>
@@ -374,11 +383,11 @@ export function AboutSection() {
         {/* ---------- Row 2: heading for the key-feature marquee ---------- */}
         <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={reveal} className="mt-12 grid gap-5 md:mt-16 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-12">
           <div>
-            <SectionLabel>Key features</SectionLabel>
-            <h2 className="serif-display mt-5 max-w-2xl text-4xl leading-[1.02] md:text-6xl">Why buyers and investors look twice.</h2>
+            <SectionLabel>Key features of Tarudhan Valley</SectionLabel>
+            <h2 className="serif-display mt-5 max-w-2xl text-4xl leading-[1.02] md:text-6xl">Why Tarudhan Valley appeals to buyers and investors.</h2>
           </div>
           <p className="max-w-md text-sm leading-6 text-muted-foreground md:text-base lg:justify-self-end">
-            A completed golf community with a branded hotel, flexible home types and room for hospitality and events. Hover to pause, or just watch it glide.
+            A completed golf community in Manesar with a branded hotel, flexible home types and room for hospitality and events.
           </p>
         </motion.div>
       </div>
@@ -387,9 +396,9 @@ export function AboutSection() {
       <motion.div initial={{ opacity: 0, x: 80 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }} className="about-marquee mt-10 md:mt-14" role="region" aria-label="Key features of Tarudhan Valley">
         <div className="about-marquee-track pb-12 lg:pb-14">
           {features.map((f, i) => <FeatureCard key={f.title} f={f} index={i} />)}
-          {/* duplicate set makes the loop seamless; hidden from assistive tech */}
+          {/* duplicate set makes the loop seamless; hidden from assistive tech and rendered without headings or alt text */}
           <div className="flex" aria-hidden="true">
-            {features.map((f, i) => <FeatureCard key={`dup-${f.title}`} f={f} index={i} />)}
+            {features.map((f, i) => <FeatureCard key={`dup-${f.title}`} f={f} index={i} decorative />)}
           </div>
         </div>
       </motion.div>
@@ -400,9 +409,9 @@ export function AboutSection() {
           {/* Photo with the round button sitting on its bottom edge */}
           <motion.div variants={reveal} className="relative min-w-0">
             <div className="relative h-[320px] overflow-hidden rounded-3xl bg-deep shadow-[0_28px_50px_-28px_rgba(8,38,24,0.6)] sm:h-[380px] md:h-full md:min-h-[420px]">
-              <img src={orchandhomes} alt="Illustrative view of a completed villa at Tarudhan Valley" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+              <img src={orchandhomes} alt="Illustrative view of homes at the Tarudhan Valley golf community, Manesar" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
             </div>
-            <a href="#location" data-magnetic aria-label="Request details" className="absolute -bottom-7 left-1/2 -ml-8 flex size-16 items-center justify-center rounded-full border-[6px] border-background bg-deep text-lime">
+            <a href="#location" data-magnetic aria-label="Request Tarudhan Valley villa details" className="absolute -bottom-7 left-1/2 -ml-8 flex size-16 items-center justify-center rounded-full border-[6px] border-background bg-deep text-lime">
               <span className="flex size-full items-center justify-center rounded-full border border-lime">
                 <ArrowDown className="size-5 animate-bounce motion-reduce:animate-none" aria-hidden="true" />
               </span>
@@ -425,9 +434,9 @@ export function AboutSection() {
             </dl>
 
             <motion.div variants={reveal}>
-              <h2 className="serif-display max-w-3xl text-balance text-[clamp(2.1rem,1.4rem+2.8vw,3.9rem)] leading-[1.05]">Key facts about Tarudhan Valley</h2>
+              <h2 className="serif-display max-w-3xl text-balance text-[clamp(2.1rem,1.4rem+2.8vw,3.9rem)] leading-[1.05]">Tarudhan Valley key facts: size, units and price</h2>
               <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground md:text-base">
-                Studio apartments and villas, priced on request. Ask about unit types and permitted use. RERA: N/A, as listed.
+                Tarudhan Valley studio apartments and golf villas in Manesar are priced on request. Ask about unit types, current availability and permitted use. RERA: N/A, as listed.
               </p>
               <ul aria-label="On the property" className="mt-5 flex flex-wrap gap-2">
                 {onProperty.map((item) => (
@@ -435,7 +444,7 @@ export function AboutSection() {
                 ))}
               </ul>
               <a href="#location" className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 sm:w-auto">
-                Request details<ArrowUpRight className="size-4" aria-hidden="true" />
+                Request Tarudhan Valley details<ArrowUpRight className="size-4" aria-hidden="true" />
               </a>
             </motion.div>
           </div>
