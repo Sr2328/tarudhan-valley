@@ -1,20 +1,33 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Quote, Star } from "lucide-react";
+import { ArrowUpRight, Quote, Star } from "lucide-react";
 import { reveal } from "@/lib/motion-variants";
 import { SectionLabel } from "./section-label";
 import tarudhanlogo from "@/assets/tarudhan-logo.webp";
+/* One avatar for every male reviewer and one for every female reviewer.
+   Save your two images as src/assets/avatars/male.webp and female.webp (or change the extension here). */
+import maleAvatar from "../../assets/Male-Avatar.jpg";
+import femaleAvatar from "../../assets/Female-Avatar.jpg";
+import tarudhanpool from "../../assets/Sunset Serenity at the Luxury Resort Pool.png";
+import TarudhanOrchand from "../../assets/Tarudhan-orchand.png"
+import TarudhanVilla from "@/assets/Tarudhan-Golf-residence.png"
+import TarudhanGolf from "@/assets/Tarudhan-golf.png"
+import Orchandhomes from "@/assets/Orchand-Homes-Tarudhan.png"
+import TarudhanAppartments from "@/assets/Tarudhan-area.png"
+
+const avatars = { male: maleAvatar, female: femaleAvatar } as const;
 
 /* =====================================================================
- * EDIT THE CONTENT HERE (heading, footnote, the six cards).
+ * EDIT THE CONTENT HERE (heading and the nine cards).
  * Row one shows the cards in this order, row two shows them reversed.
+ * Cards with a `review` are real published guest reviews; the rest are the valley's own lines.
+ * `gender` on a review picks the male / female avatar. The three below are anonymous reviewers,
+ * so set each one to match the real reviewer.
  * ===================================================================== */
 
 const content = {
   label: "Notes from the valley",
   title: "A place to come back to.",
-  footnote:
-    "These lines describe the property as published by the developer and operator; they are not customer reviews. Resident and guest reviews will be added here once collected with permission. Sizes are approximate and images are illustrative.",
 } as const;
 
 /** A real, permitted customer review. Add one to any card below and it is shown as a review. */
@@ -26,6 +39,14 @@ type RealReview = {
   source?: string;
   /** 1 to 5. Stars are shown ONLY when this is set, so property lines never look like ratings. */
   rating?: number;
+  /** "male" or "female": uses the shared male / female avatar above */
+  gender?: "male" | "female";
+  /** the reviewer's own photo (import it from src/assets), overrides `gender`. ONLY with their written permission. */
+  photo?: string;
+  /** text inside the round avatar when there is no photo, defaults to the reviewer's initials */
+  avatar?: string;
+  /** link to the original review or listing */
+  href?: string;
 };
 
 type Card = {
@@ -33,8 +54,8 @@ type Card = {
   /** what the line is about, e.g. "Orchard Homes" */
   name: string;
   /** small figure in the card footer */
-  stat: string;
-  statLabel: string;
+  stat?: string;
+  statLabel?: string;
   quote: string;
   /** used for the round avatar of property lines */
   image: string;
@@ -52,13 +73,33 @@ type Card = {
  */
 const cards: Card[] = [
   {
+    id: "trip-com-guest",
+    name: "Lemon Tree Hotel, Tarudhan Valley",
+    stat: "9.6/10",
+    statLabel: "40 verified reviews on Trip.com",
+    quote: "Very nice property, room is very nice, food is amazing.",
+    image: tarudhanpool,
+    position: "50% 55%",
+    review: { name: "Trip.com guest", role: "Resort stay", source: "Trip.com", gender: "male", avatar: "T", href: "https://m.ctrip.com/html5/hotel/hoteldetail/dianping/763728.html" },
+  },
+  {
     id: "orchard-homes",
     name: "Orchard Homes",
     stat: "3,500",
     statLabel: "sq ft of Bali-style living space",
     quote: "Room for everyone, and the quiet to enjoy it.",
-    image: "/images/tarudhan-hero.webp",
+    image: Orchandhomes,
     position: "62% 55%",
+  },
+  {
+    id: "booking-guest",
+    name: "Apartments at Tarudhan Valley",
+    stat: "8.3/10",
+    statLabel: "62 guest reviews, apartments listing",
+    quote: "It was a very comfortable stay.",
+    image: TarudhanAppartments,
+    position: "30% 60%",
+    review: { name: "Booking.com guest", role: "Apartment stay", source: "Booking.com", gender: "female", avatar: "B", href: "https://www.booking.com/hotel/in/beautiful-apartment-at-tarudhan-valley-golf-resort-bissar-akbarpur.html" },
   },
   {
     id: "golf-villas",
@@ -66,8 +107,16 @@ const cards: Card[] = [
     stat: "2 & 3",
     statLabel: "BHK villas, each on its own plot",
     quote: "The course is right there, so weekends finally feel like weekends.",
+    image: TarudhanVilla,
+    position: "center",
+  },
+  {
+    id: "tripadvisor-guest",
+    name: "Golf-view villa",
+    quote: "Great stay from start to finish.",
     image: "/images/tarudhan-villa.webp",
     position: "center",
+    review: { name: "Tripadvisor guest", role: "Villa stay", source: "Tripadvisor", gender: "male", avatar: "TA", href: "https://www.flipkey.com/properties/5451412/" },
   },
   {
     id: "studio-apartments",
@@ -75,7 +124,7 @@ const cards: Card[] = [
     stat: "950+",
     statLabel: "sq ft studios, up to 1,100 sq ft",
     quote: "Compact and easy to run, with the whole valley on your doorstep.",
-    image: "/images/tarudhan-pool.webp",
+    image: TarudhanOrchand,
     position: "30% 60%",
   },
   {
@@ -84,7 +133,7 @@ const cards: Card[] = [
     stat: "9",
     statLabel: "holes designed by Graham Cooke",
     quote: "Nine holes, open skies and long walks to match.",
-    image: "/images/tarudhan-course.webp",
+    image: TarudhanGolf,
     position: "center",
   },
   {
@@ -93,7 +142,7 @@ const cards: Card[] = [
     stat: "2016",
     statLabel: "year the Lemon Tree resort hotel opened",
     quote: "Stay for a weekend, or make it home.",
-    image: "/images/tarudhan-pool.webp",
+    image: tarudhanpool,
     position: "75% 50%",
   },
   {
@@ -113,7 +162,7 @@ const cards: Card[] = [
 const styles = `
 @keyframes tv-mq { to { transform: translateX(-50%); } }
 .tv-mq { -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); }
-.tv-mq-track { display:flex; align-items:center; width:max-content; animation:tv-mq var(--tv-dur,70s) linear infinite; will-change:transform; }
+.tv-mq-track { display:flex; align-items:stretch; width:max-content; animation:tv-mq var(--tv-dur,70s) linear infinite; will-change:transform; }
 .tv-mq-track.is-rev { animation-direction:reverse; }
 .tv-mq:hover .tv-mq-track, .tv-mq:focus-within .tv-mq-track { animation-play-state:paused; }
 @media (prefers-reduced-motion: reduce) {
@@ -142,7 +191,7 @@ function TestimonialCard({ c, dark, dup }: { c: Card; dark: boolean; dup: boolea
   return (
     <figure
       aria-hidden={dup || undefined}
-      className={`mr-3 flex h-[236px] w-[300px] shrink-0 flex-col rounded-[1.5rem] border p-4 shadow-[0_14px_34px_-22px_rgba(8,38,24,0.45)] sm:h-[258px] sm:w-[350px] sm:p-5 md:mr-4 md:h-[280px] md:w-[400px] md:p-6 ${tone}`}
+      className={`mr-3 flex min-h-[196px] w-[290px] shrink-0 flex-col rounded-[1.5rem] border p-4 shadow-[0_14px_34px_-22px_rgba(8,38,24,0.45)] sm:min-h-[206px] sm:w-[340px] sm:p-5 md:mr-4 md:min-h-[222px] md:w-[400px] md:p-6 ${tone}`}
     >
       <figcaption className="flex items-start justify-between gap-3">
         <span className="flex min-w-0 items-center gap-3">
@@ -150,8 +199,10 @@ function TestimonialCard({ c, dark, dup }: { c: Card; dark: boolean; dup: boolea
             className={`flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-medium ring-2 ${dark ? "bg-white/15 ring-white/20" : "bg-secondary text-primary ring-primary/15"
               }`}
           >
-            {c.review ? (
-              initials(author)
+            {c.review && (c.review.photo || c.review.gender) ? (
+              <img src={c.review.photo ?? avatars[c.review.gender!]} alt="" loading="lazy" decoding="async" draggable={false} className="size-full object-cover" />
+            ) : c.review ? (
+              c.review.avatar ?? initials(author)
             ) : (
               <img src={c.image} alt="" loading="lazy" decoding="async" draggable={false} style={{ objectPosition: c.position }} className="size-full object-cover" />
             )}
@@ -172,19 +223,37 @@ function TestimonialCard({ c, dark, dup }: { c: Card; dark: boolean; dup: boolea
         </div>
       )}
 
-      <blockquote className="mt-3 line-clamp-4 text-[15px] leading-6 md:mt-4 md:text-base md:leading-7">“{c.quote}”</blockquote>
+      <blockquote className="mt-3 mb-4 line-clamp-4 text-[15px] leading-6 md:mt-4 md:text-[17px] md:leading-7">“{c.quote}”</blockquote>
 
-      <p className={`mt-auto flex items-baseline gap-2 border-t pt-3 ${dark ? "border-white/15" : "border-border"}`}>
-        <span className={`serif-display shrink-0 text-xl leading-none md:text-2xl ${dark ? "text-lime" : "text-primary"}`}>{c.stat}</span>
-        <span className={`min-w-0 truncate text-xs ${dark ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{c.statLabel}</span>
-      </p>
+      <div className={`mt-auto flex items-center gap-2 border-t pt-3 ${dark ? "border-white/15" : "border-border"}`}>
+        {c.stat ? (
+          <p className="flex min-w-0 flex-1 items-baseline gap-2">
+            <span className={`serif-display shrink-0 text-xl leading-none md:text-2xl ${dark ? "text-lime" : "text-primary"}`}>{c.stat}</span>
+            <span className={`min-w-0 truncate text-xs ${dark ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{c.statLabel}</span>
+          </p>
+        ) : (
+          <p className={`min-w-0 flex-1 truncate text-xs ${dark ? "text-primary-foreground/70" : "text-muted-foreground"}`}>Published guest review</p>
+        )}
+        {c.review?.href && (
+          <a
+            href={c.review.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={dup ? -1 : 0}
+            aria-label={`Read the original review on ${c.review.source ?? "the source site"}`}
+            className={`flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors ${dark ? "border-white/30 hover:bg-lime hover:text-deep" : "border-border hover:bg-primary hover:text-primary-foreground"}`}
+          >
+            <ArrowUpRight className="size-4" aria-hidden="true" />
+          </a>
+        )}
+      </div>
     </figure>
   );
 }
 
 /**
  * The brand logo between the cards: faded and grey by default, no container behind it.
- * Click (or tap, or press Enter) and it takes its real colours; click again to fade it back.
+ * Hover, click, tap or press Enter and it takes its real colours; click again to fade it back.
  */
 function LogoMark({ on, dup, onToggle }: { on: boolean; dup: boolean; onToggle: () => void }) {
   return (
@@ -195,7 +264,7 @@ function LogoMark({ on, dup, onToggle }: { on: boolean; dup: boolean; onToggle: 
       aria-label="Tarudhan Valley logo: show in colour"
       aria-hidden={dup || undefined}
       tabIndex={dup ? -1 : 0}
-      className="mr-3 flex w-[120px] shrink-0 cursor-pointer select-none items-center justify-center rounded-lg p-2 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 sm:w-[150px] md:mr-4 md:w-[190px]"
+      className="group mr-3 flex w-[120px] shrink-0 cursor-pointer select-none items-center justify-center rounded-lg p-2 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 sm:w-[150px] md:mr-4 md:w-[190px]"
     >
       <img
         src={tarudhanlogo}
@@ -205,7 +274,7 @@ function LogoMark({ on, dup, onToggle }: { on: boolean; dup: boolean; onToggle: 
         loading="lazy"
         decoding="async"
         draggable={false}
-        className={`w-full transition-[opacity,filter,transform] duration-500 ${on ? "scale-105 opacity-100 grayscale-0" : "opacity-[0.22] grayscale"}`}
+        className={`w-full transition-[opacity,filter,transform] duration-500 ${on ? "scale-105 opacity-100 grayscale-0" : "opacity-[0.22] grayscale [@media(hover:hover)]:group-hover:scale-105 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-hover:grayscale-0"}`}
       />
     </button>
   );
@@ -235,7 +304,7 @@ function MarqueeRow({ id, list, reverse = false, flip = false }: { id: string; l
 
   return (
     <div className="tv-mq overflow-hidden py-4">
-      <div className={`tv-mq-track [--tv-dur:75s] md:[--tv-dur:105s] ${reverse ? "is-rev" : ""}`}>
+      <div className={`tv-mq-track [--tv-dur:110s] md:[--tv-dur:150s] ${reverse ? "is-rev" : ""}`}>
         {renderSet(0)}
         {renderSet(1)}
       </div>
@@ -260,7 +329,6 @@ export function GuestVoicesSection() {
         <MarqueeRow id="row1" list={rowOne} />
         <MarqueeRow id="row2" list={rowTwo} reverse flip />
 
-        <p className="mx-auto mt-6 max-w-3xl px-5 text-center text-[12px] leading-5 text-muted-foreground">{content.footnote}</p>
       </motion.div>
     </section>
   );

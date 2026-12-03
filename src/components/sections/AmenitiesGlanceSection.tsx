@@ -55,17 +55,17 @@ export function AmenitiesGlanceSection() {
             <h3 className="serif-display mt-2 max-w-xl text-balance text-2xl leading-tight sm:text-3xl md:text-4xl">{content.title}</h3>
           </div>
 
-          {/* 10 tiles: 1 per row on phones, 2 x 5 on tablets, 5 x 2 on desktop, always an even grid */}
-          <motion.ul variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.1 }} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-5 lg:gap-4">
+          {/* 10 tiles: 2 x 5 on phones and tablets, 5 x 2 on desktop, always an even grid */}
+          <motion.ul variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.1 }} className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-5">
             {tiles.map((a) => {
               const I = a.icon;
               return (
                 <motion.li key={a.title} variants={reveal} className="min-w-0">
-                  <div className="group flex h-full items-center gap-3.5 rounded-2xl border border-white/20 bg-deep/55 p-3.5 text-white shadow-lg backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:bg-deep/70 lg:flex-col lg:items-start lg:gap-0 lg:rounded-3xl lg:p-5">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-lime text-deep"><I className="size-5" aria-hidden="true" /></span>
-                    <div className="min-w-0 lg:mt-3">
-                      <h4 className="serif-display text-base leading-tight md:text-lg">{a.title}</h4>
-                      <p className="mt-1 text-[13px] leading-5 text-white/75">{a.desc}</p>
+                  <div className="group flex h-full flex-col items-start gap-2.5 rounded-lg border border-white/20 bg-deep/55 p-3 text-white shadow-lg backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:bg-deep/70 sm:flex-row sm:items-center sm:gap-3.5 sm:p-3.5 lg:flex-col lg:items-start lg:gap-3 lg:p-4 xl:p-5">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-md sm:size-11 bg-lime text-deep"><I className="size-5" aria-hidden="true" /></span>
+                    <div className="min-w-0">
+                      <h4 className="serif-display break-words text-[15px] leading-tight sm:text-base md:text-lg">{a.title}</h4>
+                      <p className="mt-1 text-xs leading-[1.1rem] text-white/75 sm:text-[13px] sm:leading-5">{a.desc}</p>
                     </div>
                   </div>
                 </motion.li>

@@ -1,9 +1,7 @@
-import { useRef, useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue, type Variants } from "framer-motion";
 import { ArrowUpRight, Building2, Flag, Hotel, Home, KeyRound, MapPin, ShieldCheck, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
 import { reveal } from "@/lib/motion-variants";
-import { residences } from "@/lib/residences";
 import { SectionLabel } from "./section-label";
 import TarudhanHotel from "../../assets/Tarudhan-hotel.png";
 import TarudhanAerial from "../../assets/Tarudhan-Aerial.png"
@@ -14,8 +12,38 @@ import TarudhanCourse from "../../assets/Tarudhan-golf.png"
 import TarudhanAll from "../../assets/645200c9-33d2-4771-8d1c-4ca2b77d3ab8 (1).png"
 import TarudhanValley from "/images/tarudhan-hero.webp"
 
-/* ------------------------------------------------------------------ data
+/* =====================================================================
+ * UPPER PART: "About + legacy". EDIT ITS CONTENT HERE.
  * Facts come from the developer's project page and the hotel operator's fact sheet.
+ * ===================================================================== */
+
+const intro = {
+  label: "About Tarudhan Valley",
+  heading: "A legacy, grown on the greens.",
+  aboutTitle: "About us",
+  /** One paragraph: who we are and where the legacy comes from. */
+  aboutText:
+    "Spread across 65 lush green acres in Manesar, Gurugram, Tarudhan Valley is an exclusive gated golf community surrounded by scenic landscapes and tranquil open spaces. Described by the developer as India's first gated golf community, it is shaped around a nine-hole course designed by Graham Cooke.",
+  statement: "Shaped around nine holes of golf and 65 green acres, in one gated valley.",
+} as const;
+
+type Story = { src: string; alt: string; pos: string; n: string; title: string; line: string };
+
+/** The three pictures: one large, two tall. */
+const stories: { big: Story; tallOne: Story; tallTwo: Story } = {
+  big: { src: TarudhanAerial, alt: "Illustrative aerial view of the Tarudhan Valley community", pos: "70% 45%", n: "01", title: "The valley", line: "65 gated acres in Manesar" },
+  tallOne: { src: TarudhanCourse, alt: "Illustrative view of the nine-hole golf course", pos: "center", n: "02", title: "The course", line: "Nine holes by Graham Cooke" },
+  tallTwo: { src: Tarudhanfront, alt: "Illustrative view of the resort hotel", pos: "20% 50%", n: "03", title: "The resort hotel", line: "Operated by Lemon Tree Hotels" },
+};
+
+/** Three short highlights shown in one compact row. */
+const milestones = [
+  { value: "9 holes", label: "Designed by Graham Cooke" },
+  { value: "65 acres", label: "Gated and green" },
+  { value: "2016", label: "Resort hotel opened" },
+] as const;
+
+/* ------------------------------------------------------------------ marquee / lower content
  * Investment copy is deliberately non-promissory: no return figures are stated.
  * ------------------------------------------------------------------------ */
 
@@ -203,7 +231,7 @@ function ScrollWords({ text, className }: { text: string; className?: string }) 
 /**
  * Image with a shimmer while it loads, a wipe-up reveal, a slow settle-zoom, a gentle scroll
  * parallax, and a clean fallback (no broken-image icon or alt text) if the file is missing.
- * Must sit inside a parent that has initial="hidden" whileInView="show" (see HomeCard).
+ * Must sit inside a parent that has initial="hidden" whileInView="show" (see StoryCard).
  */
 function RevealImage({ src, alt, pos, custom = 0 }: { src: string; alt: string; pos: string; custom?: number }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -237,30 +265,18 @@ function RevealImage({ src, alt, pos, custom = 0 }: { src: string; alt: string; 
   );
 }
 
-type Residence = (typeof residences)[number];
-
-function HomeCard({ r, n, delay, className = "" }: { r: Residence; n: number; delay: number; className?: string }) {
+/** A picture with a caption. Not a link: this part of the page is about the valley, not a listing. */
+function StoryCard({ s, delay, className = "" }: { s: Story; delay: number; className?: string }) {
   return (
-    <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={pass} custom={delay} className={`h-full ${className}`}>
-      <Link
-        to="/residences/$slug"
-        params={{ slug: r.slug }}
-        aria-label={`View details of ${r.title}`}
-        className="group relative block h-full min-h-[260px] overflow-hidden rounded-[1.5rem] bg-deep"
-      >
-        <RevealImage src={r.image} alt={r.imageAlt} pos={r.imagePos} custom={delay} />
-        <div className="bg-image-scrim absolute inset-0" />
-        <motion.span variants={rise} custom={delay} className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-full bg-lime text-deep transition-transform duration-300 group-hover:rotate-45 md:right-4 md:top-4 md:size-11">
-          <ArrowUpRight className="size-4" aria-hidden="true" />
-        </motion.span>
-        <motion.div variants={rise} custom={delay} className="absolute inset-x-0 bottom-0 p-4 text-primary-foreground md:p-5">
-          <span className="block text-[11px] tracking-[0.16em] text-primary-foreground/70">{String(n).padStart(2, "0")}</span>
-          <span className="serif-display mt-1 block text-xl leading-tight md:text-2xl">{r.title}</span>
-          <span className="mt-1 block text-xs text-primary-foreground/80 md:text-[13px]">{r.cardLine}</span>
-          <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.14em] text-lime">View details</span>
-        </motion.div>
-      </Link>
-    </motion.div>
+    <motion.figure initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={pass} custom={delay} className={`relative m-0 h-full min-h-[200px] overflow-hidden rounded-[1.25rem] bg-deep sm:rounded-[1.5rem] ${className}`}>
+      <RevealImage src={s.src} alt={s.alt} pos={s.pos} custom={delay} />
+      <div className="bg-image-scrim absolute inset-0" />
+      <motion.figcaption variants={rise} custom={delay} className="absolute inset-x-0 bottom-0 p-4 text-primary-foreground md:p-5">
+        <span className="block text-[11px] tracking-[0.16em] text-primary-foreground/70">{s.n}</span>
+        <span className="serif-display mt-1 block text-xl leading-tight md:text-2xl">{s.title}</span>
+        <span className="mt-1 block text-xs text-primary-foreground/80 md:text-[13px]">{s.line}</span>
+      </motion.figcaption>
+    </motion.figure>
   );
 }
 
@@ -293,68 +309,54 @@ const fadeUp = (delay = 0) => ({
 });
 
 export function AboutSection() {
-  // Layout order: the villas are the large feature image; Orchard Homes and Studio Apartments sit beside the text.
-  const [orchard, villas, studio] = [residences[0], residences[1], residences[2]];
-
   return (
-    <section id="about" className="relative overflow-hidden bg-background py-20 md:py-28">
-      <div className="mx-auto max-w-[1520px] px-6 md:px-12 lg:px-16">
-        {/* ---------- Editorial intro ---------- */}
-        <div className="grid gap-x-10 gap-y-10 lg:grid-cols-[1.2fr_1fr] lg:gap-x-14">
-          {/* Left: headline + large feature image */}
-          <div className="flex min-w-0 flex-col gap-7 md:gap-9">
+    <section id="about" className="relative overflow-hidden bg-background py-12 sm:py-16 md:py-20">
+      <div className="mx-auto max-w-[1520px] px-5 sm:px-8 md:px-12 lg:px-16">
+        {/* ---------- About + legacy ---------- */}
+        <div className="grid gap-x-10 gap-y-7 lg:grid-cols-[1.15fr_1fr] lg:gap-x-12">
+          {/* Left: headline + large picture */}
+          <div className="flex min-w-0 flex-col gap-5 md:gap-6">
             <div>
               <motion.p {...fadeUp(0)} className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                <Sparkles className="size-4 text-primary" aria-hidden="true" />About Tarudhan Valley
+                <Sparkles className="size-4 text-primary" aria-hidden="true" />{intro.label}
               </motion.p>
-              <h2 className="serif-display mt-4 text-[clamp(2.4rem,1.2rem+4.6vw,5rem)] leading-[1.02] tracking-[-0.035em]">
-                <RevealWords text="Live where golf is part of the view." delay={0.1} />
+              <h2 className="serif-display mt-4 text-[clamp(2.1rem,1rem+4vw,4.25rem)] leading-[1.02] tracking-[-0.035em]">
+                <RevealWords text={intro.heading} delay={0.1} />
               </h2>
             </div>
-            {villas && <HomeCard r={villas} n={2} delay={0.1} className="min-h-[300px] flex-1 sm:min-h-[400px] lg:min-h-[440px]" />}
+            <StoryCard s={stories.big} delay={0.1} className="aspect-[4/3] flex-1 lg:aspect-auto lg:min-h-[320px]" />
           </div>
 
-          {/* Right: two tall cards, about text, scroll-filled statement */}
-          <div className="flex min-w-0 flex-col gap-8 md:gap-10">
+          {/* Right: two tall pictures, about + legacy text, scroll-filled statement, highlights */}
+          <div className="flex min-w-0 flex-col gap-5 md:gap-6">
             <div className="grid grid-cols-2 gap-3 md:gap-4">
-              {orchard && <HomeCard r={orchard} n={1} delay={0.2} className="aspect-[3/4]" />}
-              {studio && <HomeCard r={studio} n={3} delay={0.35} className="aspect-[3/4]" />}
+              <StoryCard s={stories.tallOne} delay={0.2} className="aspect-[4/5] sm:aspect-[5/4]" />
+              <StoryCard s={stories.tallTwo} delay={0.35} className="aspect-[4/5] sm:aspect-[5/4]" />
             </div>
 
-            <motion.div {...fadeUp(0.1)} className="grid gap-5 sm:grid-cols-2 sm:gap-8">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-[0.14em] text-foreground">About us</p>
-                <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
-                  Spread across 65 lush green acres in Manesar, Gurugram, Tarudhan Valley is an exclusive gated golf community surrounded by scenic landscapes and tranquil open spaces.
-                </p>
-              </div>
-              <p className="text-[15px] leading-7 text-muted-foreground sm:pt-[1.65rem]">
-                A nine-hole golf course designed by Graham Cooke anchors an exceptional blend of golf homes, luxury villas, apartments and Balinese-inspired wooden cottages.
-              </p>
+            <motion.div {...fadeUp(0.1)}>
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-foreground">{intro.aboutTitle}</p>
+              <p className="mt-2.5 text-[15px] leading-7 text-muted-foreground md:text-base md:leading-7">{intro.aboutText}</p>
             </motion.div>
 
             <ScrollWords
-              text="Golf homes, a resort hotel and 65 green acres, all in one gated valley."
-              className="serif-display text-[clamp(1.7rem,1rem+2.4vw,3.1rem)] leading-[1.08] tracking-[-0.03em]"
+              text={intro.statement}
+              className="serif-display text-[clamp(1.5rem,0.9rem+2vw,2.6rem)] leading-[1.1] tracking-[-0.03em]"
             />
 
-            <motion.div {...fadeUp(0.1)} className="flex items-center gap-4 border-t border-border pt-5">
-              <span className="flex -space-x-2" aria-hidden="true">
-                {["S", "G"].map((letter, i) => (
-                  <span key={letter} className={`flex size-10 items-center justify-center rounded-full border-2 border-background text-sm font-medium ${i === 0 ? "bg-primary text-primary-foreground" : "bg-lime text-deep"}`}>{letter}</span>
-                ))}
-              </span>
-              <p className="text-sm leading-5 text-muted-foreground">
-                <strong className="font-medium text-foreground">Tarudhan Valley Golf Resort</strong>
-                <br />
-                Nine-hole golf course by Graham Cooke
-              </p>
-            </motion.div>
+            <motion.dl {...fadeUp(0.1)} className="grid grid-cols-3 divide-x divide-border border-t border-border pt-4">
+              {milestones.map((m, i) => (
+                <div key={m.value} className={i === 0 ? "pr-3 sm:pr-5" : "px-3 sm:px-5"}>
+                  <dt className="serif-display text-xl leading-none text-primary sm:text-2xl md:text-[1.7rem]">{m.value}</dt>
+                  <dd className="mt-1.5 text-[11px] leading-4 text-muted-foreground sm:text-xs sm:leading-5">{m.label}</dd>
+                </div>
+              ))}
+            </motion.dl>
           </div>
         </div>
 
         {/* ---------- Row 2: heading for the key-feature marquee ---------- */}
-        <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={reveal} className="mt-16 grid gap-6 md:mt-24 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-12">
+        <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={reveal} className="mt-12 grid gap-5 md:mt-16 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-12">
           <div>
             <SectionLabel>Key features</SectionLabel>
             <h2 className="serif-display mt-5 max-w-2xl text-4xl leading-[1.02] md:text-6xl">Why buyers and investors look twice.</h2>
@@ -376,7 +378,7 @@ export function AboutSection() {
         </div>
       </motion.div>
 
-      <div className="mx-auto max-w-[1520px] px-6 md:px-12 lg:px-16">
+      <div className="mx-auto max-w-[1520px] px-5 sm:px-8 md:px-12 lg:px-16">
         {/* CTA */}
         <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.4 }} variants={reveal} className="flex flex-col gap-4 rounded-[1.75rem] bg-deep p-6 text-primary-foreground md:flex-row md:items-center md:justify-between md:p-8">
           <div>
@@ -406,9 +408,6 @@ export function AboutSection() {
           </ul>
         </motion.div>
 
-        <p className="mt-6 max-w-3xl text-[12px] leading-5 text-muted-foreground">
-          Details are as published by the developer and hotel operator and may change; please verify directly before making any decision. Real estate returns are not guaranteed, and permitted use varies by unit. Images are illustrative.
-        </p>
       </div>
     </section>
   );

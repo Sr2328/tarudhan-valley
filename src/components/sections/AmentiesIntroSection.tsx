@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Coffee, Dumbbell, HeartPulse, Leaf, Lock, ShieldCheck, Users, Zap, type LucideIcon } from "lucide-react";
 import { reveal } from "@/lib/motion-variants";
 import { AmenityPic } from "./Amenitypic";
@@ -13,16 +14,16 @@ import TarudhdhanPool from "../../assets/Sunset Serenity at the Luxury Resort Po
  * ===================================================================== */
 
 const content = {
-  label: "Make the most of the day",
-  titleLines: ["Good days,", "built in."],
-  text: "Leisure has a way of finding you here. From a quiet sauna to a lively club house, everything for the everyday sits inside the gates.",
+  label: "Tarudhan Valley amenities",
+  titleLines: ["Gated community", "living, built in."],
+  text: "Villa living with leisure close by. From a quiet sauna to a lively club house, everyday amenities sit inside the gates at Tarudhan Valley.",
   cta: { label: "Explore amenities", href: "#amenity-marquee" },
   summary: { strong: "10 amenities", rest: "across 4 groups" },
   /** [large left image, top-right image, bottom-right image] */
   collage: [
-    { src: TarudhanEntrance, alt: "Illustrative view of the Tarudhan Valley community", pos: "62% 55%" },
-    { src: "/images/tarudhan-hero.webp", alt: "Illustrative view of a villa", pos: "center" },
-    { src: TarudhdhanPool, alt: "Illustrative view of the pool area", pos: "center" },
+    { src: TarudhanEntrance, alt: "Illustrative view of the Tarudhan Valley gated community entrance", pos: "62% 55%" },
+    { src: "/images/tarudhan-hero.webp", alt: "Illustrative view of a villa at Tarudhan Valley", pos: "center" },
+    { src: TarudhdhanPool, alt: "Illustrative view of the swimming pool area at Tarudhan Valley", pos: "center" },
   ],
 } as const;
 
@@ -40,6 +41,55 @@ const groups: Group[] = [
 /* ===================================================================== */
 
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.09 } } };
+
+/** How long each group card stays highlighted (ms). */
+const HIGHLIGHT_MS = 2000;
+
+function GroupCards() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.3 });
+  const reduceMotion = useReducedMotion();
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  // Moves the highlight to the next card, only while the cards are on screen.
+  useEffect(() => {
+    if (!inView || paused || reduceMotion) return;
+    const timer = window.setTimeout(() => setActive((i) => (i + 1) % groups.length), HIGHLIGHT_MS);
+    return () => window.clearTimeout(timer);
+  }, [active, inView, paused, reduceMotion]);
+
+  return (
+    <motion.div ref={ref} variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }} className="mt-10 grid grid-cols-2 gap-3 md:mt-14 md:gap-4 lg:grid-cols-4">
+      {groups.map((g, i) => {
+        const Icon = g.icon;
+        return (
+          // Outer element handles the scroll reveal, inner one the highlight, so their transforms don't clash.
+          <motion.div key={g.title} variants={reveal} className="min-w-0">
+            <div
+              data-active={i === active}
+              onPointerEnter={(e) => {
+                if (e.pointerType !== "mouse") return;
+                setPaused(true);
+                setActive(i);
+              }}
+              onPointerLeave={() => setPaused(false)}
+              onClick={() => setActive(i)}
+              className="group h-full rounded-2xl border border-border bg-card p-3.5 shadow-[0_8px_24px_-14px_rgba(0,0,0,0.22)] transition-all duration-700 ease-out data-[active=true]:-translate-y-1 data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:shadow-[0_22px_36px_-16px_rgba(0,0,0,0.45)] motion-reduce:transition-none sm:p-4 md:p-5"
+            >
+              <span className="flex size-10 items-center justify-center rounded-xl border border-border text-primary transition-colors duration-700 group-data-[active=true]:border-white/30 group-data-[active=true]:text-lime md:size-12">
+                <Icon className="size-5 md:size-6" aria-hidden="true" />
+              </span>
+              <h3 className="serif-display mt-3 text-base leading-tight sm:text-[1.05rem] md:mt-4 md:text-xl">{g.title}</h3>
+              <p className="mt-1.5 text-xs leading-5 text-muted-foreground transition-colors duration-700 group-data-[active=true]:text-primary-foreground/75 md:text-[13px]">{g.desc}</p>
+              <p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-primary/70 transition-colors duration-700 group-data-[active=true]:text-lime">{g.count} amenities</p>
+            </div>
+          </motion.div>
+        );
+      })}
+    </motion.div>
+  );
+}
 
 export function AmenitiesIntroSection() {
   const [big, topRight, bottomRight] = content.collage;
@@ -64,9 +114,9 @@ export function AmenitiesIntroSection() {
           {/* Text */}
           <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} className="min-w-0">
             <motion.div variants={reveal}><SectionLabel>{content.label}</SectionLabel></motion.div>
-            <h2 className="serif-display mt-4 text-[clamp(2.4rem,1.4rem+4.4vw,4.75rem)] leading-[1]">
-              {content.titleLines.map((line, i) => (
-                <span key={line}>{line}{i < content.titleLines.length - 1 && <br />}</span>
+            <h2 className="serif-display mt-4 text-balance text-[clamp(2.1rem,1.4rem+2.8vw,3.9rem)] leading-[1.05]">
+              {content.titleLines.map((line) => (
+                <span key={line} className="block">{line}</span>
               ))}
             </h2>
             <motion.p variants={reveal} className="mt-4 max-w-md text-[15px] leading-7 text-muted-foreground md:text-base">{content.text}</motion.p>
@@ -87,23 +137,7 @@ export function AmenitiesIntroSection() {
         </div>
 
         {/* Group cards */}
-        <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }} className="mt-10 grid grid-cols-2 gap-2.5 md:mt-14 md:gap-4 lg:grid-cols-4">
-          {groups.map((g) => {
-            const Icon = g.icon;
-            return (
-              <motion.div
-                key={g.title}
-                variants={reveal}
-                className="group min-w-0 rounded-2xl border border-border bg-card p-4 transition-all duration-500 hover:-translate-y-1 hover:border-transparent hover:bg-primary hover:text-primary-foreground md:p-5"
-              >
-                <span className="flex size-11 items-center justify-center rounded-xl border border-border text-primary transition-colors duration-500 group-hover:border-white/30 group-hover:text-lime md:size-12"><Icon className="size-5 md:size-6" aria-hidden="true" /></span>
-                <h3 className="serif-display mt-3 text-[1.05rem] leading-tight md:mt-4 md:text-xl">{g.title}</h3>
-                <p className="mt-1.5 text-xs leading-5 text-muted-foreground transition-colors duration-500 group-hover:text-primary-foreground/75 md:text-[13px]">{g.desc}</p>
-                <p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-primary/70 transition-colors duration-500 group-hover:text-lime">{g.count} amenities</p>
-              </motion.div>
-            );
-          })}
-        </motion.div>
+        <GroupCards />
       </div>
     </section>
   );

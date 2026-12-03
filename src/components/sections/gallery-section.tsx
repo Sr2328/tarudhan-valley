@@ -367,7 +367,7 @@ export function GallerySection() {
         </div>
       </motion.div>
 
-      <p className="mx-auto max-w-[1520px] px-5 py-3 text-[12px] leading-5 text-muted-foreground sm:px-8 md:px-12 lg:px-16">Illustrative imagery, not a verified photograph of the property.</p>
+      {/* <p className="mx-auto max-w-[1520px] px-5 py-3 text-[12px] leading-5 text-muted-foreground sm:px-8 md:px-12 lg:px-16">Illustrative imagery, not a verified photograph of the property.</p> */}
     </section>
   );
 }
