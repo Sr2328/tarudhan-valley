@@ -6,6 +6,9 @@ import { SectionLabel } from "./section-label";
 import Orchadhome from "../../assets/Orchand-Homes-Tarudhan.png"
 import Villa from "../../assets/Tarudhan-orchand.png"
 import Studio from "../../assets/Studio-Appartments.png"
+import Pool from "../../assets/Sunset Serenity at the Luxury Resort Pool.png"
+import Ground from "../../assets/Tarudhan-golf.png"
+import TarudhanValley from "../../assets/Tarudhan-Aerial.png"
 const CONTACT = {
   phone: "+919999012392",
   whatsapp: "919999012392", // TODO: confirm this number is on WhatsApp
@@ -77,9 +80,9 @@ const homes: Home[] = [
 
 /* TODO: swap for real photos, e.g. /images/residences/studio-2.webp */
 const extraShots = [
-  { src: "/images/tarudhan-course.webp", pos: "center", label: "The course" },
-  { src: "/images/tarudhan-pool.webp", pos: "50% 55%", label: "The pool" },
-  { src: "/images/tarudhan-hero.webp", pos: "62% 55%", label: "The grounds" },
+  { src: TarudhanValley, pos: "center", label: "The course" },
+  { src: Pool, pos: "50% 55%", label: "The pool" },
+  { src: Ground, pos: "62% 55%", label: "The grounds" },
 ];
 
 const styles = `
@@ -252,9 +255,9 @@ function DetailPage({ home, onClose }: { home: Home; onClose: () => void }) {
             ))}
           </ul>
 
-          <p className="mt-10 text-[12px] leading-5 text-muted-foreground">
+          {/* <p className="mt-10 text-[12px] leading-5 text-muted-foreground">
             Residence imagery is illustrative. Sizes are indicative and may change; please confirm availability and specifications with the developer.
-          </p>
+          </p> */}
         </div>
 
         {/* Enquiry card */}
