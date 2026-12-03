@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue, type Variants } from "framer-motion";
-import { ArrowUpRight, Building2, Flag, Hotel, Home, KeyRound, MapPin, ShieldCheck, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Building2, Flag, Hotel, Home, KeyRound, MapPin, ShieldCheck, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
 import { reveal } from "@/lib/motion-variants";
 import { SectionLabel } from "./section-label";
 import TarudhanHotel from "../../assets/Tarudhan-hotel.png";
@@ -10,7 +10,10 @@ import Tarudhanfront from "../../assets/Tarudhan-hotel-front.png"
 import TarudhanVilla from "../../assets/Tarudhan-Villas-new.png"
 import TarudhanCourse from "../../assets/Tarudhan-golf.png"
 import TarudhanAll from "../../assets/645200c9-33d2-4771-8d1c-4ca2b77d3ab8 (1).png"
-import TarudhanValley from "/images/tarudhan-hero.webp"
+import orchandhomes from "../../assets/Orchand-Homes-Tarudhan.png"
+
+/** Files in /public are used by URL, not imported. */
+const TarudhanValley = "/images/tarudhan-hero.webp";
 
 /* =====================================================================
  * UPPER PART: "About + legacy". EDIT ITS CONTENT HERE.
@@ -149,14 +152,21 @@ const features: Feature[] = [
   },
 ];
 
-const facts = [
-  ["Type", "Studio apartments, villas"],
-  ["Price", "On request"],
-  ["Area", "65 acres"],
-  ["Units", "141"],
-  ["Status", "Completed"],
-  ["RERA", "N/A, as listed"],
+/** The four cards beside the photo in the "key facts" block. */
+const keyFacts = [
+  { label: "Project area", value: "65 acres", note: "Gated, landscaped and green.", tone: "plain" },
+  { label: "Total units", value: "141", note: "Studio apartments and villas.", tone: "plain" },
+  { label: "Status", value: "Completed", note: "The community is built and ready.", tone: "lime" },
+  { label: "Price", value: "On request", note: "Ask about current availability.", tone: "dark" },
 ] as const;
+
+const TONES = {
+  plain: "border border-border bg-card text-foreground",
+  lime: "bg-lime text-deep",
+  dark: "bg-deep text-primary-foreground",
+} as const;
+
+const factStagger: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.09 } } };
 
 const onProperty = ["Apartments", "Villas", "Balinese-style wooden cottages", "Clubhouse", "Resort hotel", "Conferencing facilities", "Golf driving range"] as const;
 
@@ -238,6 +248,11 @@ function RevealImage({ src, alt, pos, custom = 0 }: { src: string; alt: string; 
   const reduce = useReducedMotion() ?? false;
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  // A cached image can finish loading before React attaches onLoad, so also check it on mount.
+  const checkImage = useCallback((img: HTMLImageElement | null) => {
+    if (!img?.complete) return;
+    if (img.naturalWidth > 0) setLoaded(true);
+  }, []);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], reduce ? ["0px", "0px"] : ["-32px", "32px"]);
 
@@ -248,6 +263,7 @@ function RevealImage({ src, alt, pos, custom = 0 }: { src: string; alt: string; 
         <span className="absolute inset-0 bg-gradient-to-br from-deep via-primary/80 to-deep" aria-hidden="true" />
       ) : (
         <motion.img
+          ref={checkImage}
           src={src}
           alt={alt}
           loading="lazy"
@@ -258,7 +274,7 @@ function RevealImage({ src, alt, pos, custom = 0 }: { src: string; alt: string; 
           variants={settle}
           custom={custom}
           style={{ y, objectPosition: pos }}
-          className={`absolute left-0 top-[-2rem] h-[calc(100%+4rem)] w-full object-cover transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"}`}
+          className={`absolute left-0 top-[-2rem] h-[calc(100%+4rem)] w-full object-cover`}
         />
       )}
     </motion.div>
@@ -378,34 +394,51 @@ export function AboutSection() {
         </div>
       </motion.div>
 
-      <div className="mx-auto max-w-[1520px] px-5 sm:px-8 md:px-12 lg:px-16">
-        {/* CTA */}
-        <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.4 }} variants={reveal} className="flex flex-col gap-4 rounded-[1.75rem] bg-deep p-6 text-primary-foreground md:flex-row md:items-center md:justify-between md:p-8">
-          <div>
-            <p className="serif-display text-2xl md:text-3xl">Pricing is on request.</p>
-            <p className="mt-1 text-sm text-primary-foreground/75">Ask about current availability, unit types and permitted use.</p>
-          </div>
-          <a href="#location" className="inline-flex h-[3.1rem] w-full items-center justify-center gap-3 rounded-full bg-lime px-6 text-[15px] font-medium text-deep transition-transform duration-300 hover:-translate-y-0.5 md:w-auto"><span className="size-2 rounded-full bg-deep" />Request details<ArrowUpRight className="size-4" aria-hidden="true" /></a>
-        </motion.div>
-
-        {/* ---------- Details table ---------- */}
-        <motion.dl initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={reveal} className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:mt-14 md:grid-cols-3 xl:grid-cols-6">
-          {facts.map(([label, value]) => (
-            <div key={label} className="bg-card p-4 md:p-5">
-              <dt className="text-[11px] font-medium uppercase tracking-[0.14em] text-primary/70">{label}</dt>
-              <dd className="serif-display mt-1.5 text-lg md:text-xl">{value}</dd>
+      <div className="mx-auto mt-6 max-w-[1520px] px-5 sm:px-8 md:mt-10 md:px-12 lg:px-16">
+        {/* ---------- Key facts: tall photo, stat cards, large heading ---------- */}
+        <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }} variants={factStagger} className="grid gap-x-8 gap-y-12 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.6fr)] lg:gap-x-12">
+          {/* Photo with the round button sitting on its bottom edge */}
+          <motion.div variants={reveal} className="relative min-w-0">
+            <div className="relative h-[320px] overflow-hidden rounded-3xl bg-deep shadow-[0_28px_50px_-28px_rgba(8,38,24,0.6)] sm:h-[380px] md:h-full md:min-h-[420px]">
+              <img src={orchandhomes} alt="Illustrative view of a completed villa at Tarudhan Valley" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
             </div>
-          ))}
-        </motion.dl>
+            <a href="#location" data-magnetic aria-label="Request details" className="absolute -bottom-7 left-1/2 -ml-8 flex size-16 items-center justify-center rounded-full border-[6px] border-background bg-deep text-lime">
+              <span className="flex size-full items-center justify-center rounded-full border border-lime">
+                <ArrowDown className="size-5 animate-bounce motion-reduce:animate-none" aria-hidden="true" />
+              </span>
+            </a>
+          </motion.div>
 
-        {/* ---------- On the property ---------- */}
-        <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={reveal} className="mt-8 flex flex-col gap-4 md:flex-row md:items-center">
-          <p className="shrink-0 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">On the property</p>
-          <ul className="flex flex-wrap gap-2">
-            {onProperty.map((item) => (
-              <li key={item} className="rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground">{item}</li>
-            ))}
-          </ul>
+          <div className="flex min-w-0 flex-col justify-between gap-8">
+            <dl className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+              {keyFacts.map((f) => (
+                <motion.div key={f.label} variants={reveal} className="min-w-0">
+                  <div className={`flex h-full min-h-[150px] flex-col rounded-2xl p-4 shadow-[0_14px_30px_-22px_rgba(8,38,24,0.45)] sm:min-h-[170px] sm:p-5 ${TONES[f.tone]}`}>
+                    <dt className="text-[13px] font-medium leading-5">{f.label}</dt>
+                    <dd className="mt-2 flex flex-1 flex-col justify-between gap-3">
+                      <span className="serif-display break-words text-[1.6rem] leading-none sm:text-3xl">{f.value}</span>
+                      <span className="text-xs leading-5 opacity-75">{f.note}</span>
+                    </dd>
+                  </div>
+                </motion.div>
+              ))}
+            </dl>
+
+            <motion.div variants={reveal}>
+              <h2 className="serif-display max-w-3xl text-balance text-[clamp(2.1rem,1.4rem+2.8vw,3.9rem)] leading-[1.05]">Key facts about Tarudhan Valley</h2>
+              <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground md:text-base">
+                Studio apartments and villas, priced on request. Ask about unit types and permitted use. RERA: N/A, as listed.
+              </p>
+              <ul aria-label="On the property" className="mt-5 flex flex-wrap gap-2">
+                {onProperty.map((item) => (
+                  <li key={item} className="rounded-lg border border-border bg-card px-3 py-1.5 text-[13px] text-foreground">{item}</li>
+                ))}
+              </ul>
+              <a href="#location" className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 sm:w-auto">
+                Request details<ArrowUpRight className="size-4" aria-hidden="true" />
+              </a>
+            </motion.div>
+          </div>
         </motion.div>
 
       </div>

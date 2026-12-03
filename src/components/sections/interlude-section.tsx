@@ -169,7 +169,7 @@ export function InterludeSection() {
           <div className="min-w-0">
             <SectionLabel light>A change of pace</SectionLabel>
             <h2 className="serif-display mt-4 text-[clamp(2.3rem,1.3rem+4vw,4.75rem)] leading-[0.95] text-primary-foreground md:mt-5">
-              Live greener.<br /><span className="italic">Play better.</span>
+              Live greener.<br /><span className="">Play better.</span>
             </h2>
             <p className="mt-4 max-w-lg text-[15px] leading-6 text-primary-foreground/85 md:mt-5 md:text-lg md:leading-7">
               Tell us what you&apos;re looking for and our team will get in touch with availability, unit types and a convenient time to visit Tarudhan Valley.

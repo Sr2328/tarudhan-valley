@@ -3,13 +3,14 @@ import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import TarudhanLogo from "@/assets/tarudhan-logo.webp";
 
+/** Keep in the same order as the page. Each id must exist on its section. */
 const links = [
-  { label: "Overview", id: "overview" },
+  { label: "About", id: "about" },
   { label: "Residences", id: "residences" },
   { label: "Amenities", id: "amenities" },
-  { label: "The course", id: "golf" },
   { label: "Gallery", id: "gallery" },
   { label: "Location", id: "location" },
+  { label: "FAQ", id: "faq" },
 ] as const;
 
 /**
@@ -79,7 +80,9 @@ export function ResortNavigation() {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 md:px-8">
-      <div className={`nav-shell pointer-events-auto mx-auto flex max-w-[1520px] items-center justify-between gap-4 px-4 md:px-7 ${scrolled ? "is-scrolled" : ""}`}>
+      <div className={`nav-shell pointer-events-auto mx-auto flex max-w-[1520px] items-center justify-between gap-4 px-4 md:px-7 ${scrolled ? "is-scrolled" : ""}`}
+        style={{ filter: scrolled ? "drop-shadow(0 10px 18px rgb(8 38 24 / 0.22))" : "drop-shadow(0 6px 14px rgb(8 38 24 / 0.16))" }}
+      >
         <a href="#top" aria-label="Tarudhan Valley Golf Resort, home" className="nav-logo shrink-0" onClick={close}>
           <img src={TarudhanLogo} alt="Tarudhan Valley Golf Resort" width={1200} height={372} decoding="async" />
         </a>
@@ -127,15 +130,14 @@ export function ResortNavigation() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -12, scale: 0.99 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="nav-panel pointer-events-auto mx-auto mt-3 max-w-[1520px] p-5 lg:hidden"
+              className="nav-panel pointer-events-auto mx-auto mt-3 max-h-[calc(100dvh-7rem)] max-w-[1520px] overflow-y-auto overscroll-contain p-4 shadow-[0_24px_48px_-18px_rgba(8,38,24,0.45)] sm:p-5 lg:hidden"
             >
               <ul>
                 {links.map(({ label, id }, i) => (
                   <motion.li key={id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.05, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
                     <a href={`#${id}`} onClick={close} className={`nav-panel-link ${active === id ? "is-active" : ""}`}>
-                      <span className="nav-panel-index">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="serif-display text-[1.7rem]">{label}</span>
-                      <ArrowUpRight className="ml-auto size-5" aria-hidden="true" />
+                      <span className="serif-display min-w-0 text-[1.15rem] uppercase tracking-[0.06em] sm:text-[1.3rem]">{label}</span>
+                      <ArrowUpRight className="ml-auto size-4 shrink-0 sm:size-5" aria-hidden="true" />
                     </a>
                   </motion.li>
                 ))}

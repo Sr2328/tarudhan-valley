@@ -20,6 +20,7 @@ import {
   StatementSection,
 } from "@/components/sections";
 import { CursorRing } from "@/components/sections/cursor-ring";
+import { OwnershipSection } from "@/components/sections/OwnershipSection";
 import { Preloader } from "@/components/sections/preloader";
 import { useResortMotion } from "@/hooks/use-resort-motion";
 import { buildJsonLd, seoLinks, seoMeta, serializeJsonLd } from "@/lib/seo";
@@ -53,6 +54,7 @@ function Index() {
         {/* <OverviewSection /> */}
         <StatementSection />
         <ResidencesSection />
+        <OwnershipSection />
         <AmenitiesIntroSection />
         {/* <AmenitiesMarqueeSection /> */}
         <AmenitiesGlanceSection />
