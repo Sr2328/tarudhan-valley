@@ -1,30 +1,34 @@
-import { Fragment, type CSSProperties } from "react";
+import { Fragment } from "react";
 import { SectionLabel } from "./section-label";
 import Treepetals from "@/assets/21ae9ec8b47f04de9d57455e8c5f64cb.png";
 
+// SEO: verify the 65 acres figure with the developer before publishing.
 const TEXT =
-  "Leave the noise at the gate. Step into 65 acres of fairways, villas and open sky in Manesar — a nine-hole course by Graham Cooke, a clubhouse, a spa, and mornings that move at your pace.";
+  "Leave the noise at the gate. Step into 65 acres of fairways, villas and open sky at Tarudhan Valley in Manesar — a nine-hole course by Graham Cooke, a clubhouse, a spa, and mornings that move at your pace.";
 
-/* Words highlighted in gold */
+/* Words highlighted in gold (must match words in TEXT exactly, including punctuation) */
 const ACCENT = new Set(["gate.", "fairways,", "pace."]);
 
 export function StatementSection() {
   const words = TEXT.split(" ");
   return (
-    <section className="statement-section relative overflow-hidden bg-deep text-primary-foreground md:flex md:min-h-[100svh] md:items-center">
-      {/* Blossom branches in the corners (gently swaying) */}
-      <div aria-hidden className="blossom blossom-tl">
-        <img src={Treepetals} alt="" draggable={false} className="blossom-branch" />
+    <section
+      aria-label="Golf living at Tarudhan Valley, Manesar"
+      className="statement-section relative overflow-hidden bg-deep text-primary-foreground md:flex md:min-h-[100svh] md:items-center"
+    >
+      {/* Blossom branches in the corners (gently swaying), purely decorative */}
+      <div aria-hidden="true" className="blossom blossom-tl">
+        <img src={Treepetals} alt="" loading="lazy" decoding="async" draggable={false} className="blossom-branch" />
       </div>
-      <div aria-hidden className="blossom blossom-br">
-        <img src={Treepetals} alt="" draggable={false} className="blossom-branch blossom-branch-b" />
+      <div aria-hidden="true" className="blossom blossom-br">
+        <img src={Treepetals} alt="" loading="lazy" decoding="async" draggable={false} className="blossom-branch blossom-branch-b" />
       </div>
 
       <div className="statement-inner relative z-10 mx-auto w-full max-w-[1000px]">
         <div className="mb-7 md:mb-10">
-          <SectionLabel light>Room to reconnect</SectionLabel>
+          <SectionLabel light>Golf living in Manesar</SectionLabel>
           <p className="mt-3 text-[11px] uppercase leading-5 tracking-[0.14em] text-primary-foreground/55 md:text-xs">
-            At your own pace · In your own way
+            Tarudhan Valley Golf Resort · Gurugram, Haryana
           </p>
         </div>
 

@@ -1,30 +1,68 @@
 import { useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type Variants } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform, type Variants } from "framer-motion";
 import { ArrowUpRight, BedDouble, Home, PartyPopper, Sun, type LucideIcon } from "lucide-react";
-import HolidayImg from "../../assets/Tarudhan-Villas-new.png";
-import SecondHomeImg from "../../assets/Tarudhan-Aerial.png";
-import StaysImg from "../../assets/645200c9-33d2-4771-8d1c-4ca2b77d3ab8 (1).png";
-import PartyImg from "../../assets/Tarudhan-area.png";
+import HolidayImg from "../../assets/HolidayHomes.png";
+import SecondHomeImg from "../../assets/SecondHome.png";
+import StaysImg from "../../assets/Airbnb.png";
+import PartyImg from "../../assets/PartyPlace.png";
 
 /* =====================================================================
  * EDIT THIS SECTION'S CONTENT HERE.
+ * SEO: short stays and events depend on permitted use and community rules.
+ * Keep the wording non-promissory unless the developer confirms what is allowed.
+ *
+ * Per-image fit controls (optional):
+ *   pos  = which part of the photo stays in view (CSS object-position)
+ *   zoom = scale-up to crop away empty margins baked into a file (1 = none, 1.3 = crop 23%)
  * ===================================================================== */
 
 const content = {
-  label: "Own your way",
-  titleLines: ["One home,", "many good uses."],
+  label: "Ownership at Tarudhan Valley",
+  titleLines: ["Tarudhan Valley villas:", "one home, many good uses."],
   text: [
-    "A home at Tarudhan Valley can be your weekend escape, your second address or a place to bring people together.",
-    "Short stays and events depend on permitted use and community rules, so confirm both before you plan.",
+    "A villa or apartment at Tarudhan Valley in Manesar can be your holiday home near Delhi NCR, your second home beside the golf course, or a place to bring family and friends together.",
+    "Short stays (Airbnb-style rentals) and events depend on permitted use and community rules, so confirm both with the developer before you plan.",
   ],
 };
 
-type Use = { title: string; text: string; icon: LucideIcon; src: string; alt: string };
+type Use = { title: string; text: string; icon: LucideIcon; src: string; alt: string; pos?: string; zoom?: number };
 const uses: Use[] = [
-  { title: "Holiday home", text: "Slow mornings, green views and a break close to Delhi NCR.", icon: Sun, src: HolidayImg, alt: "Illustrative view of a villa at Tarudhan Valley" },
-  { title: "Second home", text: "A calm address beside the greens for weekends and longer stays.", icon: Home, src: SecondHomeImg, alt: "Illustrative aerial view of Tarudhan Valley" },
-  { title: "Airbnb stays", text: "Host short stays where permitted use and community rules allow.", icon: BedDouble, src: StaysImg, alt: "Illustrative view of villa terraces" },
-  { title: "Party place", text: "Celebrate with family and friends, within community guidelines.", icon: PartyPopper, src: PartyImg, alt: "Illustrative view of the resort leisure area" },
+  {
+    title: "Holiday home",
+    text: "Slow mornings, green views and a weekend break close to Delhi NCR.",
+    icon: Sun,
+    src: HolidayImg,
+    alt: "Illustrative view of a golf villa used as a holiday home at Tarudhan Valley, Manesar",
+    pos: "center",
+    zoom: 1,
+  },
+  {
+    title: "Second home",
+    text: "A calm second home in Gurugram, beside the greens, for weekends and longer stays.",
+    icon: Home,
+    src: SecondHomeImg,
+    alt: "Illustrative view of a second home beside the greens at the Tarudhan Valley gated golf community, Manesar",
+    pos: "center",
+    zoom: 1,
+  },
+  {
+    title: "Short stays",
+    text: "Host Airbnb-style short stays only where permitted use and community rules allow.",
+    icon: BedDouble,
+    src: StaysImg,
+    alt: "Illustrative view of a villa living room opening to the golf course, suited to short stays at Tarudhan Valley",
+    pos: "center",
+    zoom: 1,
+  },
+  {
+    title: "Party place",
+    text: "Celebrate with family and friends, within community guidelines.",
+    icon: PartyPopper,
+    src: PartyImg,
+    alt: "Illustrative view of the resort leisure area for gatherings at Tarudhan Valley",
+    pos: "center",
+    zoom: 1,
+  },
 ];
 
 /* ===================================================================== */
@@ -56,33 +94,48 @@ const TONES = [
   { card: "bg-card text-foreground", icon: "bg-lime text-deep" },
 ];
 
-/** Large picture: shimmer while loading, crossfade between uses, gentle scroll parallax. */
-function Showcase({ use }: { use: Use }) {
+/**
+ * Large picture. Fills its parent completely (absolute inset-0), so it never depends on a
+ * percentage height. All four pictures are stacked and crossfaded with plain CSS: the old
+ * one stays fully opaque until the new one has faded in on top, so there is no ghosting and
+ * no dark flash. Every picture stays in the DOM (with its alt text) for crawlers; only the
+ * active one is exposed to screen readers.
+ */
+function Showcase({ active }: { active: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  // wrapper below is 116% tall (8% spare top and bottom), so a +/-6% drift never exposes an edge
   const y = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-6%", "6%"]);
+  const current = uses[active]!;
 
   return (
-    <div ref={ref} className="relative h-full overflow-hidden rounded-2xl bg-white/10">
+    <div ref={ref} className="absolute inset-0 overflow-hidden rounded-2xl bg-deep">
       <span className="absolute inset-0 animate-pulse bg-white/10 motion-reduce:animate-none" aria-hidden="true" />
-      <motion.div style={{ y }} className="absolute inset-x-0 -inset-y-[8%]">
-        <AnimatePresence initial={false}>
-          <motion.img
-            key={use.title}
-            src={use.src}
-            alt={use.alt}
-            loading="lazy"
-            decoding="async"
-            initial={{ opacity: 0, scale: 1.1 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.7, ease: EASE }}
-            className="absolute inset-0 size-full object-cover"
-          />
-        </AnimatePresence>
+      <motion.div style={{ y }} className="absolute inset-x-0 top-[-8%] h-[116%]">
+        {uses.map((u, i) => {
+          const on = i === active;
+          const zoom = u.zoom ?? 1;
+          return (
+            <img
+              key={u.title}
+              src={u.src}
+              alt={u.alt}
+              aria-hidden={!on}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              style={{
+                objectPosition: u.pos ?? "center",
+                transform: `scale(${on ? zoom : zoom * 1.08})`,
+                zIndex: on ? 2 : 1,
+              }}
+              className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none ${on ? "opacity-100" : "opacity-0"}`}
+            />
+          );
+        })}
       </motion.div>
-      <span className="absolute bottom-3 left-3 rounded-lg bg-card px-3 py-1.5 text-xs font-medium text-foreground">{use.title}</span>
+      <span aria-hidden="true" className="absolute bottom-3 left-3 z-10 rounded-lg bg-card px-3 py-1.5 text-xs font-medium text-foreground">{current.title}</span>
     </div>
   );
 }
@@ -91,7 +144,7 @@ export function OwnershipSection() {
   const [active, setActive] = useState(0);
 
   return (
-    <section id="ownership" className="overflow-hidden bg-background py-12 sm:py-16 md:py-20">
+    <section id="ownership" aria-labelledby="ownership-heading" className="overflow-hidden bg-background py-12 sm:py-16 md:py-20">
       <div className="mx-auto max-w-[1520px] px-5 sm:px-8 md:px-12 lg:px-16">
         {/* ---------- Header: pill, text, large title ---------- */}
         <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={stagger} className="grid gap-5 md:grid-cols-2 md:gap-8 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start lg:gap-10">
@@ -106,10 +159,12 @@ export function OwnershipSection() {
             {content.text.map((p) => <p key={p}>{p}</p>)}
           </motion.div>
 
-          <h2 className="serif-display order-1 text-[clamp(2.1rem,1.4rem+2.8vw,3.9rem)] leading-[1.05] md:order-none lg:justify-self-end">
+          <h2 id="ownership-heading" className="serif-display order-1 text-balance text-[clamp(1.9rem,1.3rem+2.6vw,3.6rem)] leading-[1.05] md:order-none lg:justify-self-end">
             {content.titleLines.map((line) => (
               <span key={line} className="block overflow-hidden pb-[0.08em]">
                 <motion.span variants={lineUp} className="block">{line}</motion.span>
+                {/* a real space between the two lines, so the heading reads as one sentence to crawlers */}
+                {" "}
               </span>
             ))}
           </h2>
@@ -117,16 +172,17 @@ export function OwnershipSection() {
 
         {/* ---------- Frame: four use cards + picture ---------- */}
         <div className="mt-8 grid gap-2.5 rounded-3xl bg-deep p-2.5 shadow-[0_32px_60px_-32px_rgba(8,38,24,0.65)] md:mt-12 md:gap-3 md:p-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-          <ul className="order-2 grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 md:gap-3 lg:order-1">
+          <ul aria-label="Ways to use a home at Tarudhan Valley" className="order-2 grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 md:gap-3 lg:order-1">
             {uses.map((u, i) => {
               const Icon = u.icon;
               const on = i === active;
-              const tone = TONES[i % TONES.length];
+              const tone = TONES[i % TONES.length]!;
               return (
                 <motion.li key={u.title} {...slideUp(i * 0.1)} className="min-w-0">
                   <button
                     type="button"
                     aria-pressed={on}
+                    aria-label={`${u.title}: show picture`}
                     onClick={() => setActive(i)}
                     onFocus={() => setActive(i)}
                     onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
@@ -143,8 +199,9 @@ export function OwnershipSection() {
             })}
           </ul>
 
-          <motion.div {...slideUp(0.15)} className="order-1 h-[240px] min-w-0 sm:h-[340px] lg:order-2 lg:h-auto lg:min-h-[430px]">
-            <Showcase use={uses[active]} />
+          {/* relative + Showcase's absolute inset-0 = the picture always fills this box exactly */}
+          <motion.div {...slideUp(0.15)} className="relative order-1 h-[240px] min-w-0 sm:h-[340px] lg:order-2 lg:h-auto lg:min-h-[430px]">
+            <Showcase active={active} />
           </motion.div>
         </div>
       </div>

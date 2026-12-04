@@ -5,12 +5,28 @@ import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CONTACT, whatsappLink } from "@/lib/contact";
 import { SectionLabel } from "./section-label";
-import tarudhanVillas from "../../assets/tarudhan-villas.webp";
+import golferImg from "../../assets/GolferIMG.png";
 
 if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
 
 /* useLayoutEffect on the client (no first-paint flash), useEffect on the server (no SSR warning). */
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+/**
+ * The golfer picture: a transparent PNG/WebP (golfer + grass mound, no background).
+ * TODO: replace width/height with the file's real pixel size (used for the aspect ratio before it loads).
+ */
+const GOLFER = { src: golferImg, width: 1902, height: 1153 };
+
+/**
+ * SECTION HEIGHT KNOB. The golfer box sets how tall this section is.
+ * Make these numbers smaller for a shorter section, bigger for a taller one.
+ */
+const GOLFER_BOX = "h-[300px] sm:h-[380px] md:h-[440px] lg:h-[clamp(440px,38vw,540px)]";
+
+/** Soft left/right fade so the grass mound melts into the dark background instead of ending in a hard edge. */
+const EDGE_FADE =
+  "[-webkit-mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)] [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]";
 
 export function InvitationSection() {
   const root = useRef<HTMLElement>(null);
@@ -37,38 +53,24 @@ export function InvitationSection() {
           .from("[data-card]", { opacity: 0, y: 56, duration: 1.05, ease: "power3.out" }, "-=0.95")
           .from("[data-card-item]", { opacity: 0, y: 14, duration: 0.6, stagger: 0.08 }, "-=0.65");
 
-        /* 2. The villas FALL from the top of the section, behind the text, land on the bottom edge,
-              settle with a small bounce, and then stay fixed in place. */
-        const wrap = el.querySelector<HTMLElement>("[data-villas-fall]");
-        if (wrap) {
-          // distance from the top of the section down to the villas' resting spot
-          const fallDistance = () => el.clientHeight - wrap.offsetHeight + 60;
+        /* 2. The golfer rises into place from the bottom edge, then the warm glow fades in behind him. */
+        gsap.set("[data-glow]", { opacity: 0 });
+        gsap
+          .timeline({ scrollTrigger: { trigger: el, start: "top 70%", once: true } })
+          .fromTo(
+            "[data-golfer]",
+            { y: 70, opacity: 0 },
+            { y: 0, opacity: 1, duration: 1.3, ease: "power3.out", immediateRender: true, overwrite: "auto" },
+            0.2,
+          )
+          .to("[data-glow]", { opacity: 1, duration: 1.4, ease: "power2.out" }, "-=0.6");
 
-          gsap.set("[data-glow]", { opacity: 0 });
-
-          gsap
-            .timeline({ scrollTrigger: { trigger: el, start: "top 70%", once: true } })
-            .fromTo(
-              wrap,
-              { y: () => -fallDistance(), opacity: 0 },
-              { y: 0, opacity: 1, duration: 1.35, ease: "power2.in", immediateRender: true, overwrite: "auto" },
-              0.25,
-            )
-            .to(wrap, { opacity: 1, duration: 0.2 }, 0.25) // fade in quickly at the very start of the fall
-            // landing: small rebound, then rest
-            .to(wrap, { y: -14, duration: 0.22, ease: "power2.out" })
-            .to(wrap, { y: 0, duration: 0.32, ease: "power2.in" })
-            .to(wrap, { y: -4, duration: 0.12, ease: "power2.out" })
-            .to(wrap, { y: 0, duration: 0.16, ease: "power2.in" })
-            .to("[data-glow]", { opacity: 1, duration: 1.4, ease: "power2.out" }, "-=0.3");
-        }
-
-        /* 3. Gentle scroll depth on the text layers only (the villas stay fixed once landed) */
+        /* 3. Gentle scroll depth on the text layers only (the golfer stays fixed once landed) */
         const scrub = { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.8 };
-        gsap.fromTo("[data-row='1']", { xPercent: 2.5 }, { xPercent: -2.5, ease: "none", scrollTrigger: scrub });
-        gsap.fromTo("[data-row='2']", { xPercent: -2.5 }, { xPercent: 2.5, ease: "none", scrollTrigger: scrub });
-        gsap.fromTo("[data-title]", { yPercent: 6 }, { yPercent: -4, ease: "none", scrollTrigger: scrub });
-        gsap.fromTo("[data-card-wrap]", { yPercent: 10 }, { yPercent: -6, ease: "none", scrollTrigger: scrub });
+        gsap.fromTo("[data-row='1'], [data-row='3']", { xPercent: 2 }, { xPercent: -2, ease: "none", scrollTrigger: scrub });
+        gsap.fromTo("[data-row='2']", { xPercent: -2 }, { xPercent: 2, ease: "none", scrollTrigger: scrub });
+        gsap.fromTo("[data-title]", { yPercent: 5 }, { yPercent: -3, ease: "none", scrollTrigger: scrub });
+        gsap.fromTo("[data-card-wrap]", { yPercent: 6 }, { yPercent: -4, ease: "none", scrollTrigger: scrub });
       });
     }, el);
 
@@ -79,76 +81,95 @@ export function InvitationSection() {
     <section
       id="invitation"
       ref={root}
-      className="relative isolate overflow-hidden bg-deep pt-20 text-primary-foreground md:pt-28 lg:pt-32"
+      aria-labelledby="invitation-heading"
+      /* lg+: text layer and golfer share ONE grid cell, so the text sits on top of the picture.
+         The section is only as tall as the golfer box (or the text, whichever is taller). */
+      className="relative isolate overflow-hidden bg-deep text-primary-foreground lg:grid"
     >
-      {/* warm glow behind the villas, fades in after they land */}
+      {/* warm glow behind the golfer, fades in after he lands */}
       <div
         data-glow
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[75%] bg-[radial-gradient(ellipse_at_50%_100%,rgba(197,242,79,0.26),transparent_62%)]"
       />
 
-      {/* text sits ABOVE the villas, so they fall behind it */}
-      <div className="relative z-10 mx-auto max-w-[1520px] px-5 sm:px-8 md:px-12 lg:px-16">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,0.8fr)] lg:items-end lg:gap-12">
-          {/* ---------- Name ---------- */}
-          <div>
-            <div data-label>
-              <SectionLabel light>A place, at your own pace</SectionLabel>
-            </div>
-
-            <h2
-              data-title
-              className="serif-display mt-5 select-none font-semibold leading-[0.9] tracking-[-0.055em] text-[length:clamp(2.6rem,11.2vw,5.5rem)] md:text-[length:clamp(4rem,10vw,7.5rem)] lg:text-[length:clamp(4.25rem,7.2vw,9rem)]"
-            >
-              <span data-row="1" className="block overflow-hidden pb-[0.1em]"><span data-line className="block">Tarudhan Valley</span></span>
-              <span data-row="2" className="block overflow-hidden pb-[0.1em] text-lime"><span data-line className="block">Golf Homes</span></span>
-            </h2>
-
-            <p data-copy className="mt-5 max-w-md text-[15px] leading-7 text-primary-foreground/75">
-              Discover a finished community shaped around the greens, the golf, and the simple pleasure of a little more space.
-            </p>
-          </div>
-
-          {/* ---------- Arrange a visit (solid card, no glass) ---------- */}
-          <div data-card-wrap className="lg:ml-auto">
-            <div data-card className="w-full max-w-md rounded-3xl bg-[#f4f1e8] p-6 text-deep sm:p-7 lg:ml-auto">
-              <p data-card-item className="text-xs font-medium uppercase tracking-[0.16em] text-deep/60">Arrange a visit</p>
-              <h3 data-card-item className="serif-display mt-2 text-[1.9rem] leading-[1.05] md:text-[2.1rem]">See it in person.</h3>
-              <p data-card-item className="mt-3 text-[15px] leading-6 text-deep/70">
-                Book a private site visit. We will walk you through the course, the residences and what is available today.
-              </p>
-
-              <div data-card-item>
-                <Button asChild className="group mt-6 h-12 w-full rounded-full bg-deep px-6 text-[15px] font-medium text-primary-foreground transition-all duration-300 hover:-translate-y-0.5 hover:bg-deep/90">
-                  <a href="#location">
-                    Arrange a site visit
-                    <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-                  </a>
-                </Button>
+      {/* ---------- Text layer: heading + subheading on the left, visit card on the right ---------- */}
+      <div className="relative z-10 w-full lg:col-start-1 lg:row-start-1">
+        <div className="mx-auto h-full max-w-[1520px] px-5 pb-6 pt-14 sm:px-8 md:px-12 md:pb-8 md:pt-20 lg:px-16 lg:pb-0 lg:pt-20">
+          <div className="grid gap-6 lg:h-full lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.9fr)_minmax(0,1.05fr)] lg:gap-8">
+            {/* ---------- Left: label, name, subheading ---------- */}
+            <div className="min-w-0 lg:self-start">
+              <div data-label>
+                <SectionLabel light>Visit Tarudhan Valley</SectionLabel>
               </div>
 
-              <div data-card-item className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-deep/15 pt-4 text-[13px] font-medium uppercase tracking-[0.14em]">
-                <a href={CONTACT.phoneTel} className="transition-colors hover:text-deep/60">Call {CONTACT.phoneDisplay}</a>
-                <a href={whatsappLink("Hello, I'd like to arrange a site visit at Tarudhan Valley.")} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-deep/60">WhatsApp</a>
+              <h2
+                id="invitation-heading"
+                data-title
+                className="serif-display mt-4 select-none font-semibold leading-[0.9] tracking-[-0.055em] text-[length:clamp(2.6rem,12vw,4.75rem)] md:text-[length:clamp(3.5rem,8vw,6rem)] lg:text-[length:clamp(3.25rem,5.8vw,7.25rem)]"
+              >
+                <span data-row="1" className="block overflow-hidden pb-[0.1em]"><span data-line className="block">Tarudhan</span></span>{" "}
+                <span data-row="2" className="block overflow-hidden pb-[0.1em]"><span data-line className="block">Valley</span></span>{" "}
+                <span data-row="3" className="block overflow-hidden pb-[0.1em] text-lime"><span data-line className="block">Golf Homes</span></span>
+              </h2>
+
+              <p data-copy className="mt-4 max-w-md text-[15px] leading-7 text-primary-foreground/75">
+                Discover a finished golf community in Manesar, Gurugram, shaped around the greens, the villas and the simple pleasure of a little more space.
+              </p>
+            </div>
+
+            {/* ---------- Right: arrange a visit (solid card, no glass), sits just above the grass ---------- */}
+            <div data-card-wrap className="min-w-0 lg:col-start-3 lg:self-end lg:pb-[clamp(1.5rem,5vw,4.5rem)]">
+              <div data-card className="w-full max-w-md rounded-3xl bg-[#f4f1e8] p-6 text-deep sm:p-7 lg:ml-auto lg:max-w-[26rem]">
+                <p data-card-item className="text-xs font-medium uppercase tracking-[0.16em] text-deep/60">Arrange a visit</p>
+                <h3 data-card-item className="serif-display mt-2 text-[1.9rem] leading-[1.05] md:text-[2.1rem]">See it in person.</h3>
+                <p data-card-item className="mt-3 text-[15px] leading-6 text-deep/70">
+                  Book a private site visit to Tarudhan Valley. We will walk you through the course, the residences and what is available today.
+                </p>
+
+                <div data-card-item>
+                  <Button asChild className="group mt-6 h-12 w-full rounded-full bg-deep px-6 text-[15px] font-medium text-primary-foreground transition-all duration-300 hover:-translate-y-0.5 hover:bg-deep/90">
+                    <a href="#location">
+                      Arrange a site visit
+                      <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                    </a>
+                  </Button>
+                </div>
+
+                <div data-card-item className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-deep/15 pt-4 text-[13px] font-medium uppercase tracking-[0.14em]">
+                  <a href={CONTACT.phoneTel} className="transition-colors hover:text-deep/60">Call {CONTACT.phoneDisplay}</a>
+                  <a
+                    href={whatsappLink("Hello, I'd like to arrange a site visit at Tarudhan Valley.")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="WhatsApp us to arrange a Tarudhan Valley site visit"
+                    className="transition-colors hover:text-deep/60"
+                  >
+                    WhatsApp
+                  </a>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ---------- Villas: fall into place, then stay flush on the bottom edge (no skew, scale or scrub = no gap) ---------- */}
-      <div data-villas-fall className="relative z-0 -mb-px mt-8 md:mt-12 lg:mt-4">
+      {/* ---------- Golfer: fixed-height box, picture centred inside it, flush with the bottom edge.
+           flex + justify-center centres the picture even when it is wider than the screen (phones). ---------- */}
+      <div
+        data-golfer
+        className={`relative z-0 -mb-px mt-2 flex w-full justify-center overflow-hidden md:mt-4 lg:col-start-1 lg:row-start-1 lg:mt-0 lg:self-end ${GOLFER_BOX}`}
+      >
         <img
-          src={tarudhanVillas}
-          alt="Tarudhan Valley villas"
-          width={1902}
-          height={332}
+          src={GOLFER.src}
+          alt="Illustrative view of a golfer taking a tee shot on the golf course at Tarudhan Valley, Manesar"
+          width={GOLFER.width}
+          height={GOLFER.height}
           loading="lazy"
           decoding="async"
+          draggable={false}
           onLoad={() => ScrollTrigger.refresh()}
-          /* Phones: enlarged and centred on the villas so they stay readable. Tablet: a little larger than the screen. Desktop: full width. */
-          className="mx-0 -ml-[80%] block h-auto w-[260%] max-w-none sm:-ml-[30%] sm:w-[160%] lg:ml-0 lg:w-full lg:max-w-full"
+          className={`block h-full w-auto max-w-none shrink-0 select-none object-contain object-bottom ${EDGE_FADE}`}
         />
       </div>
     </section>
