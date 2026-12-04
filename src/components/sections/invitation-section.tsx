@@ -13,20 +13,52 @@ if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 /**
- * The golfer picture: a transparent PNG/WebP (golfer + grass mound, no background).
- * TODO: replace width/height with the file's real pixel size (used for the aspect ratio before it loads).
+ * The golfer picture.
+ * TODO: replace width/height with the file's real pixel size.
  */
 const GOLFER = { src: golferImg, width: 1902, height: 1153 };
 
 /**
- * SECTION HEIGHT KNOB. The golfer box sets how tall this section is.
- * Make these numbers smaller for a shorter section, bigger for a taller one.
+ * TWO MODES for the picture:
+ *  false = "cut-out" (current file): golfer + his own small grass mound. A full-width grass band
+ *          is drawn in code underneath, and the picture's side edges fade into it.
+ *  true  = "wide asset": use this once you have a WIDE strip image (golfer + grass running
+ *          edge to edge, see the prompt in the chat). The code grass band and edge fade turn off.
  */
-const GOLFER_BOX = "h-[300px] sm:h-[380px] md:h-[440px] lg:h-[clamp(440px,38vw,540px)]";
+const WIDE_ASSET = false;
 
-/** Soft left/right fade so the grass mound melts into the dark background instead of ending in a hard edge. */
+/** SECTION HEIGHT KNOB (cut-out mode): smaller numbers = shorter section. min, fluid, max. */
+const GOLFER_HEIGHT = "clamp(300px, 34vw, 540px)";
+
+/** Grass band colours. Sample these from the grass in your golfer image (eyedropper) so the two blend. */
+const GRASS = { light: "#6aa82a", mid: "#4a8a1c", dark: "#1f5214" };
+
+/** Soft left/right fade so the picture's own grass melts into the band instead of ending in an edge. */
 const EDGE_FADE =
-  "[-webkit-mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)] [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]";
+  "[-webkit-mask-image:linear-gradient(to_right,transparent,black_24%,black_76%,transparent)] [mask-image:linear-gradient(to_right,transparent,black_24%,black_76%,transparent)]";
+
+/** Full-width curved grass band, drawn in code. Sits behind the golfer, flush with the bottom edge. */
+function GroundBand() {
+  return (
+    <svg
+      data-ground
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 1440 220"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[clamp(80px,12vw,190px)] w-full"
+    >
+      <defs>
+        <linearGradient id="invitation-grass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={GRASS.light} />
+          <stop offset="0.45" stopColor={GRASS.mid} />
+          <stop offset="1" stopColor={GRASS.dark} />
+        </linearGradient>
+      </defs>
+      <path d="M0 150 C 240 98, 480 64, 720 62 C 960 64, 1200 98, 1440 150 L1440 220 L0 220 Z" fill="url(#invitation-grass)" />
+    </svg>
+  );
+}
 
 export function InvitationSection() {
   const root = useRef<HTMLElement>(null);
@@ -53,8 +85,8 @@ export function InvitationSection() {
           .from("[data-card]", { opacity: 0, y: 56, duration: 1.05, ease: "power3.out" }, "-=0.95")
           .from("[data-card-item]", { opacity: 0, y: 14, duration: 0.6, stagger: 0.08 }, "-=0.65");
 
-        /* 2. The golfer rises into place from the bottom edge, then the warm glow fades in behind him. */
-        gsap.set("[data-glow]", { opacity: 0 });
+        /* 2. The golfer rises into place, then the warm glow and the grass band fade in. */
+        gsap.set("[data-glow], [data-ground]", { opacity: 0 });
         gsap
           .timeline({ scrollTrigger: { trigger: el, start: "top 70%", once: true } })
           .fromTo(
@@ -63,6 +95,7 @@ export function InvitationSection() {
             { y: 0, opacity: 1, duration: 1.3, ease: "power3.out", immediateRender: true, overwrite: "auto" },
             0.2,
           )
+          .to("[data-ground]", { opacity: 1, duration: 1, ease: "power2.out" }, 0.2)
           .to("[data-glow]", { opacity: 1, duration: 1.4, ease: "power2.out" }, "-=0.6");
 
         /* 3. Gentle scroll depth on the text layers only (the golfer stays fixed once landed) */
@@ -82,8 +115,7 @@ export function InvitationSection() {
       id="invitation"
       ref={root}
       aria-labelledby="invitation-heading"
-      /* lg+: text layer and golfer share ONE grid cell, so the text sits on top of the picture.
-         The section is only as tall as the golfer box (or the text, whichever is taller). */
+      /* lg+: text layer and golfer share ONE grid cell, so the text sits on top of the picture. */
       className="relative isolate overflow-hidden bg-deep text-primary-foreground lg:grid"
     >
       {/* warm glow behind the golfer, fades in after he lands */}
@@ -92,6 +124,9 @@ export function InvitationSection() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[75%] bg-[radial-gradient(ellipse_at_50%_100%,rgba(197,242,79,0.26),transparent_62%)]"
       />
+
+      {/* full-width grass (cut-out mode only). Comes BEFORE the golfer in the markup, so he paints on top. */}
+      {!WIDE_ASSET && <GroundBand />}
 
       {/* ---------- Text layer: heading + subheading on the left, visit card on the right ---------- */}
       <div className="relative z-10 w-full lg:col-start-1 lg:row-start-1">
@@ -113,7 +148,8 @@ export function InvitationSection() {
                 <span data-row="3" className="block overflow-hidden pb-[0.1em] text-lime"><span data-line className="block">Golf Homes</span></span>
               </h2>
 
-              <p data-copy className="mt-4 max-w-md text-[15px] leading-7 text-primary-foreground/75">
+              {/* narrower on desktop so it stays on the dark side, clear of the golfer's grass */}
+              <p data-copy className="mt-4 max-w-sm text-[15px] leading-7 text-primary-foreground/75 lg:max-w-[22rem]">
                 Discover a finished golf community in Manesar, Gurugram, shaped around the greens, the villas and the simple pleasure of a little more space.
               </p>
             </div>
@@ -154,11 +190,11 @@ export function InvitationSection() {
         </div>
       </div>
 
-      {/* ---------- Golfer: fixed-height box, picture centred inside it, flush with the bottom edge.
-           flex + justify-center centres the picture even when it is wider than the screen (phones). ---------- */}
+      {/* ---------- Golfer. flex + justify-center centres the picture even when it is wider than the screen. ---------- */}
       <div
         data-golfer
-        className={`relative z-0 -mb-px mt-2 flex w-full justify-center overflow-hidden md:mt-4 lg:col-start-1 lg:row-start-1 lg:mt-0 lg:self-end ${GOLFER_BOX}`}
+        className="relative z-0 -mb-px mt-2 flex w-full justify-center overflow-hidden md:mt-4 lg:col-start-1 lg:row-start-1 lg:mt-0 lg:self-end"
+        style={WIDE_ASSET ? undefined : { height: GOLFER_HEIGHT }}
       >
         <img
           src={GOLFER.src}
@@ -169,7 +205,11 @@ export function InvitationSection() {
           decoding="async"
           draggable={false}
           onLoad={() => ScrollTrigger.refresh()}
-          className={`block h-full w-auto max-w-none shrink-0 select-none object-contain object-bottom ${EDGE_FADE}`}
+          className={
+            WIDE_ASSET
+              ? "block h-auto w-full min-w-[900px] max-w-none shrink-0 select-none"
+              : `block h-full w-auto max-w-none shrink-0 select-none object-contain object-bottom ${EDGE_FADE}`
+          }
         />
       </div>
     </section>
