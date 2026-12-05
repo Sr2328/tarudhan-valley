@@ -5,6 +5,7 @@ import { SectionLabel } from "./section-label";
 
 /* All styling is Tailwind utilities in this file. Phone / WhatsApp come from src/lib/contact.ts. */
 
+/* SEO: these names match the Residences section (Orchard Homes, Golf Villas, Studio Apartments). Keep them in sync. */
 const interests = ["Orchard Homes (Bali style)", "Golf Villas (2 / 3 BHK)", "Studio Apartments", "Not sure yet"] as const;
 
 const steps = ["Share your details", "We call you back", "Plan your visit"] as const;
@@ -58,7 +59,8 @@ function GlassSelect({ id, value, options, onChange }: { id: string; value: stri
     }
     if ((e.key === "Enter" || e.key === " ") && open) {
       e.preventDefault();
-      pick(options[hi]);
+      const choice = options[hi]; // can be undefined under strict index checks, so guard it
+      if (choice) pick(choice);
     }
   };
 
@@ -148,13 +150,14 @@ export function InterludeSection() {
   };
 
   return (
-    <section className="bg-background px-3 py-8 sm:px-4 md:px-8 md:py-14">
+    <section id="enquiry" aria-labelledby="enquiry-heading" className="bg-background px-3 py-8 sm:px-4 md:px-8 md:py-14">
       <div className="film-frame group relative isolate mx-auto flex max-w-[1520px] items-center overflow-hidden rounded-[1.25rem] bg-deep sm:rounded-[1.5rem] lg:min-h-[500px]">
         {/* Oversized (116% tall, shifted up 8%) so the scroll parallax never exposes the dark background */}
         <img
           src="/images/tarudhan-hero.webp"
-          alt="Illustrative aerial landscape of a green golf community at sunrise"
+          alt="Illustrative view of the green golf community at Tarudhan Valley, Manesar"
           loading="lazy"
+          decoding="async"
           width={1728}
           height={1152}
           className="absolute -top-[8%] left-0 -z-20 h-[116%] w-full object-cover"
@@ -167,16 +170,21 @@ export function InterludeSection() {
         <div className="grid w-full items-center gap-6 px-4 py-8 sm:gap-8 sm:px-8 sm:py-10 md:px-10 md:py-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:px-14">
           {/* ---------- Welcome copy ---------- */}
           <div className="min-w-0">
-            <SectionLabel light>A change of pace</SectionLabel>
-            <h2 className="serif-display mt-4 text-[clamp(2.3rem,1.3rem+4vw,4.75rem)] leading-[0.95] text-primary-foreground md:mt-5">
-              Live greener.<br /><span className="">Play better.</span>
+            <SectionLabel light>Enquire about Tarudhan Valley</SectionLabel>
+            {/* SEO: keyword in the H2, slightly smaller clamp because the heading is longer. A real space sits between the lines. */}
+            <h2
+              id="enquiry-heading"
+              className="serif-display mt-4 text-balance text-[clamp(2rem,1.2rem+3.6vw,4.25rem)] leading-[0.98] text-primary-foreground md:mt-5"
+            >
+              <span className="block">Live greener.</span>{" "}
+              <span className="block">Play better at Tarudhan Valley.</span>
             </h2>
             <p className="mt-4 max-w-lg text-[15px] leading-6 text-primary-foreground/85 md:mt-5 md:text-lg md:leading-7">
-              Tell us what you&apos;re looking for and our team will get in touch with availability, unit types and a convenient time to visit Tarudhan Valley.
+              Tell us what you&apos;re looking for, whether golf villas, Orchard Homes or studio apartments in Manesar, Gurugram. Our team will get in touch with availability, unit types and a convenient time to visit.
             </p>
 
             <a href="#gallery" aria-label="Explore the Tarudhan Valley gallery" className="mt-6 hidden items-center gap-3 text-sm font-medium text-primary-foreground lg:inline-flex">
-              <span className="flex size-12 items-center justify-center rounded-full border border-primary-foreground/65 transition-colors hover:bg-primary-foreground hover:text-deep"><ArrowDownRight className="size-5" /></span>
+              <span className="flex size-12 items-center justify-center rounded-full border border-primary-foreground/65 transition-colors hover:bg-primary-foreground hover:text-deep"><ArrowDownRight className="size-5" aria-hidden="true" /></span>
               Explore the gallery
             </a>
           </div>
@@ -191,20 +199,20 @@ export function InterludeSection() {
                 <button type="button" onClick={reset} className="mt-5 min-h-11 text-xs font-medium uppercase tracking-[0.14em] text-lime underline-offset-4 hover:underline">Send another enquiry</button>
               </div>
             ) : (
-              <form onSubmit={submit} noValidate>
+              <form onSubmit={submit} noValidate aria-label="Tarudhan Valley enquiry form">
                 <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-lime">Enquire now</p>
                 <h3 className="serif-display mt-1 text-2xl leading-tight sm:text-[1.7rem]">Request a quick call</h3>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <div className="min-w-0">
                     <label htmlFor={`${uid}-name`} className={labelCls}>Full name</label>
-                    <input id={`${uid}-name`} className={fieldCls} placeholder="Your name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!errors.name} aria-describedby={errors.name ? `${uid}-name-err` : undefined} />
-                    {errors.name && <p id={`${uid}-name-err`} className="mt-1 text-xs text-red-300">{errors.name}</p>}
+                    <input id={`${uid}-name`} name="name" className={fieldCls} placeholder="Your name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!errors.name} aria-describedby={errors.name ? `${uid}-name-err` : undefined} />
+                    {errors.name && <p id={`${uid}-name-err`} role="alert" className="mt-1 text-xs text-red-300">{errors.name}</p>}
                   </div>
                   <div className="min-w-0">
                     <label htmlFor={`${uid}-phone`} className={labelCls}>Mobile</label>
-                    <input id={`${uid}-phone`} type="tel" inputMode="tel" className={fieldCls} placeholder="98765 43210" autoComplete="tel-national" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? `${uid}-phone-err` : undefined} />
-                    {errors.phone && <p id={`${uid}-phone-err`} className="mt-1 text-xs text-red-300">{errors.phone}</p>}
+                    <input id={`${uid}-phone`} name="phone" type="tel" inputMode="tel" className={fieldCls} placeholder="98765 43210" autoComplete="tel-national" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? `${uid}-phone-err` : undefined} />
+                    {errors.phone && <p id={`${uid}-phone-err`} role="alert" className="mt-1 text-xs text-red-300">{errors.phone}</p>}
                   </div>
                 </div>
 
@@ -215,15 +223,15 @@ export function InterludeSection() {
 
                 <div className="mt-3">
                   <label htmlFor={`${uid}-note`} className={labelCls}>Message <span className="normal-case tracking-normal text-primary-foreground/45">(optional)</span></label>
-                  <textarea id={`${uid}-note`} rows={2} className={`${fieldCls} h-auto resize-none py-3`} placeholder="Preferred time to call, questions…" value={note} onChange={(e) => setNote(e.target.value)} />
+                  <textarea id={`${uid}-note`} name="message" rows={2} className={`${fieldCls} h-auto resize-none py-3`} placeholder="Preferred time to call, questions…" value={note} onChange={(e) => setNote(e.target.value)} />
                 </div>
 
                 <div className="mt-4 flex items-center gap-2">
                   <button type="submit" className="inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-lime px-4 text-[15px] font-medium text-deep transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.98]">
                     <MessageCircle className="size-4 shrink-0" aria-hidden="true" /> Send enquiry
                   </button>
-                  <a href={CONTACT.phoneTel} aria-label={`Call ${CONTACT.phoneDisplay}`} className="flex size-12 shrink-0 items-center justify-center rounded-full border border-white/25 transition-colors hover:bg-white/10"><Phone className="size-4" aria-hidden="true" /></a>
-                  <a href={whatsappLink("Hello, I'd like to know more about Tarudhan Valley.")} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className="flex size-12 shrink-0 items-center justify-center rounded-full border border-white/25 transition-colors hover:bg-white/10"><MessageCircle className="size-4" aria-hidden="true" /></a>
+                  <a href={CONTACT.phoneTel} aria-label={`Call Tarudhan Valley on ${CONTACT.phoneDisplay}`} className="flex size-12 shrink-0 items-center justify-center rounded-full border border-white/25 transition-colors hover:bg-white/10"><Phone className="size-4" aria-hidden="true" /></a>
+                  <a href={whatsappLink("Hello, I'd like to know more about Tarudhan Valley.")} target="_blank" rel="noopener noreferrer" aria-label="Chat with Tarudhan Valley on WhatsApp" className="flex size-12 shrink-0 items-center justify-center rounded-full border border-white/25 transition-colors hover:bg-white/10"><MessageCircle className="size-4" aria-hidden="true" /></a>
                 </div>
 
                 {/* Hidden on phones to keep the card short */}
