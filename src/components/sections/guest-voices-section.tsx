@@ -20,14 +20,21 @@ const avatars = { male: maleAvatar, female: femaleAvatar } as const;
 /* =====================================================================
  * EDIT THE CONTENT HERE (heading and the nine cards).
  * Row one shows the cards in this order, row two shows them reversed.
- * Cards with a `review` are real published guest reviews; the rest are the valley's own lines.
+ * Cards with a `review` are real published guest reviews; the rest are highlights about the property.
  * `gender` on a review picks the male / female avatar. The three below are anonymous reviewers,
  * so set each one to match the real reviewer.
+ *
+ * SEO NOTES
+ *  - Only the FIRST copy of row one is real, readable content (figure / blockquote). Row two and the
+ *    looping copies are decorative (aria-hidden, data-nosnippet, no headings or quotes), so a crawler
+ *    sees each card once, not four times.
+ *  - Do NOT add Review / AggregateRating structured data here. Google does not allow it for a site's
+ *    own business, and third-party scores copied onto this page are not yours to mark up.
  * ===================================================================== */
 
 const content = {
-  label: "Notes from the valley",
-  title: "A place to come back to.",
+  label: "Notes from Tarudhan Valley",
+  title: "Tarudhan Valley: a place to come back to.",
 } as const;
 
 /** A real, permitted customer review. Add one to any card below and it is shown as a review. */
@@ -65,11 +72,14 @@ type Card = {
 };
 
 /*
- * These lines describe the property in the valley's own voice; they are NOT customer reviews and
- * are attributed to "Tarudhan Valley". To show a genuine review, collect it with permission and
- * fill in `review` on that card, e.g.
+ * Cards WITHOUT `review` describe the property; they are NOT customer reviews and are shown without
+ * quotation marks. To show a genuine review, collect it with permission and fill in `review`, e.g.
  *   review: { name: "Rohit S.", role: "Villa owner", source: "Google review, 2026", rating: 5 }
  * and replace `quote` with their exact words.
+ *
+ * VERIFY BEFORE PUBLISHING: every score, review count and quote on the three review cards below must
+ * match the source page exactly (and carry a date, e.g. "as of Dec 2026"). Those sources are listings
+ * of hotel / apartment / villa STAYS, so do not present them as reviews of buying a home here.
  */
 const cards: Card[] = [
   {
@@ -172,6 +182,9 @@ const styles = `
 }
 `;
 
+/** Attributes for copies that are only there to make the loop seamless: hidden from screen readers and from search snippets. */
+const DECORATIVE = { "aria-hidden": true, "data-nosnippet": true } as const;
+
 const initials = (name: string) =>
   name
     .split(" ")
@@ -180,31 +193,39 @@ const initials = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join("");
 
-/** One landscape card (about 10:7): avatar + name, quote mark, optional stars, the line, a small figure. */
-function TestimonialCard({ c, dark, dup }: { c: Card; dark: boolean; dup: boolean }) {
-  const author = c.review ? c.review.name : "Tarudhan Valley";
-  const role = c.review ? [c.review.role, c.review.source].filter(Boolean).join(" · ") : `On ${c.name}`;
+/**
+ * One landscape card (about 10:7): avatar + name, quote mark, optional stars, the line, a small figure.
+ * `decorative` copies render as plain div / p (no figure, figcaption or blockquote), so the page's
+ * outline contains each card once.
+ */
+function TestimonialCard({ c, dark, decorative }: { c: Card; dark: boolean; decorative: boolean }) {
+  const isReview = Boolean(c.review);
+  const author = c.review ? c.review.name : c.name;
+  const role = c.review ? [c.review.role, c.review.source].filter(Boolean).join(" · ") : "Tarudhan Valley highlight";
   const rating = c.review?.rating ? Math.min(5, Math.max(1, Math.round(c.review.rating))) : 0;
 
   const tone = dark ? "border-transparent bg-deep text-primary-foreground" : "border-border bg-card text-foreground";
+  const Wrapper = decorative ? "div" : "figure";
+  const Caption = decorative ? "div" : "figcaption";
+  const quoteCls = "mt-3 mb-4 line-clamp-4 text-[15px] leading-6 md:mt-4 md:text-[17px] md:leading-7";
 
   return (
-    <figure
-      aria-hidden={dup || undefined}
+    <Wrapper
+      {...(decorative ? DECORATIVE : {})}
       className={`mr-3 flex min-h-[196px] w-[290px] shrink-0 flex-col rounded-[1.5rem] border p-4 shadow-[0_14px_34px_-22px_rgba(8,38,24,0.45)] sm:min-h-[206px] sm:w-[340px] sm:p-5 md:mr-4 md:min-h-[222px] md:w-[400px] md:p-6 ${tone}`}
     >
-      <figcaption className="flex items-start justify-between gap-3">
+      <Caption className="flex items-start justify-between gap-3">
         <span className="flex min-w-0 items-center gap-3">
           <span
             className={`flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-medium ring-2 ${dark ? "bg-white/15 ring-white/20" : "bg-secondary text-primary ring-primary/15"
               }`}
           >
             {c.review && (c.review.photo || c.review.gender) ? (
-              <img src={c.review.photo ?? avatars[c.review.gender!]} alt="" loading="lazy" decoding="async" draggable={false} className="size-full object-cover" />
+              <img src={c.review.photo ?? avatars[c.review.gender!]} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable={false} className="size-full object-cover" />
             ) : c.review ? (
               c.review.avatar ?? initials(author)
             ) : (
-              <img src={c.image} alt="" loading="lazy" decoding="async" draggable={false} style={{ objectPosition: c.position }} className="size-full object-cover" />
+              <img src={c.image} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable={false} style={{ objectPosition: c.position }} className="size-full object-cover" />
             )}
           </span>
           <span className="min-w-0">
@@ -213,7 +234,7 @@ function TestimonialCard({ c, dark, dup }: { c: Card; dark: boolean; dup: boolea
           </span>
         </span>
         <Quote className={`size-6 shrink-0 ${dark ? "text-lime" : "text-primary/40"}`} aria-hidden="true" />
-      </figcaption>
+      </Caption>
 
       {rating > 0 && (
         <div className="mt-3 flex gap-1" role="img" aria-label={`${rating} out of 5 stars`}>
@@ -223,7 +244,12 @@ function TestimonialCard({ c, dark, dup }: { c: Card; dark: boolean; dup: boolea
         </div>
       )}
 
-      <blockquote className="mt-3 mb-4 line-clamp-4 text-[15px] leading-6 md:mt-4 md:text-[17px] md:leading-7">“{c.quote}”</blockquote>
+      {/* a real <blockquote> only for the one readable copy of a genuine review; property lines are plain text, no quotation marks */}
+      {isReview && !decorative ? (
+        <blockquote cite={c.review?.href} className={quoteCls}>“{c.quote}”</blockquote>
+      ) : (
+        <p className={quoteCls}>{isReview ? `“${c.quote}”` : c.quote}</p>
+      )}
 
       <div className={`mt-auto flex items-center gap-2 border-t pt-3 ${dark ? "border-white/15" : "border-border"}`}>
         {c.stat ? (
@@ -238,8 +264,8 @@ function TestimonialCard({ c, dark, dup }: { c: Card; dark: boolean; dup: boolea
           <a
             href={c.review.href}
             target="_blank"
-            rel="noopener noreferrer"
-            tabIndex={dup ? -1 : 0}
+            rel="nofollow noopener noreferrer"
+            tabIndex={decorative ? -1 : 0}
             aria-label={`Read the original review on ${c.review.source ?? "the source site"}`}
             className={`flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors ${dark ? "border-white/30 hover:bg-lime hover:text-deep" : "border-border hover:bg-primary hover:text-primary-foreground"}`}
           >
@@ -247,7 +273,7 @@ function TestimonialCard({ c, dark, dup }: { c: Card; dark: boolean; dup: boolea
           </a>
         )}
       </div>
-    </figure>
+    </Wrapper>
   );
 }
 
@@ -255,20 +281,21 @@ function TestimonialCard({ c, dark, dup }: { c: Card; dark: boolean; dup: boolea
  * The brand logo between the cards: faded and grey by default, no container behind it.
  * Hover, click, tap or press Enter and it takes its real colours; click again to fade it back.
  */
-function LogoMark({ on, dup, onToggle }: { on: boolean; dup: boolean; onToggle: () => void }) {
+function LogoMark({ on, decorative, onToggle }: { on: boolean; decorative: boolean; onToggle: () => void }) {
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-pressed={on}
-      aria-label="Tarudhan Valley logo: show in colour"
-      aria-hidden={dup || undefined}
-      tabIndex={dup ? -1 : 0}
+      aria-label="Tarudhan Valley logo: toggle colour"
+      aria-hidden={decorative || undefined}
+      tabIndex={decorative ? -1 : 0}
       className="group mr-3 flex w-[120px] shrink-0 cursor-pointer select-none items-center justify-center rounded-lg p-2 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 sm:w-[150px] md:mr-4 md:w-[190px]"
     >
       <img
         src={tarudhanlogo}
         alt=""
+        aria-hidden="true"
         width={1200}
         height={372}
         loading="lazy"
@@ -280,7 +307,11 @@ function LogoMark({ on, dup, onToggle }: { on: boolean; dup: boolean; onToggle: 
   );
 }
 
-function MarqueeRow({ id, list, reverse = false, flip = false }: { id: string; list: Card[]; reverse?: boolean; flip?: boolean }) {
+/**
+ * `decorative` marks the whole row as visual only (used for the reversed second row, which repeats the
+ * same nine cards). Inside any row, the second copy of the set is always decorative.
+ */
+function MarqueeRow({ id, list, reverse = false, flip = false, decorative = false }: { id: string; list: Card[]; reverse?: boolean; flip?: boolean; decorative?: boolean }) {
   const [lit, setLit] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
@@ -296,14 +327,15 @@ function MarqueeRow({ id, list, reverse = false, flip = false }: { id: string; l
     list.flatMap((c, n) => {
       const key = `${id}-${copy}-${n}`;
       const dark = (n + (flip ? 1 : 0)) % 2 === 0;
+      const hide = decorative || copy === 1;
       return [
-        <TestimonialCard key={`${key}-card`} c={c} dark={dark} dup={copy === 1} />,
-        <LogoMark key={`${key}-logo`} on={lit === key} dup={copy === 1} onToggle={() => toggle(key)} />,
+        <TestimonialCard key={`${key}-card`} c={c} dark={dark} decorative={hide} />,
+        <LogoMark key={`${key}-logo`} on={lit === key} decorative={hide} onToggle={() => toggle(key)} />,
       ];
     });
 
   return (
-    <div className="tv-mq overflow-hidden py-4">
+    <div {...(decorative ? DECORATIVE : {})} className="tv-mq overflow-hidden py-4">
       <div className={`tv-mq-track [--tv-dur:110s] md:[--tv-dur:150s] ${reverse ? "is-rev" : ""}`}>
         {renderSet(0)}
         {renderSet(1)}
@@ -318,17 +350,17 @@ export function GuestVoicesSection() {
   const rowTwo = [...cards].reverse();
 
   return (
-    <section id="reviews" aria-label={content.title} className="relative overflow-hidden bg-background py-16 md:py-24">
+    <section id="reviews" aria-labelledby="reviews-heading" className="relative overflow-hidden bg-background py-16 md:py-24">
       <style>{styles}</style>
       <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.1 }} variants={reveal}>
         <div className="mx-auto mb-6 max-w-[1520px] px-5 sm:px-8 md:mb-10 md:px-12 lg:px-16">
           <SectionLabel>{content.label}</SectionLabel>
-          <h2 className="serif-display mt-4 text-[clamp(2.2rem,5vw,4.5rem)] leading-[1]">{content.title}</h2>
+          <h2 id="reviews-heading" className="serif-display mt-4 text-balance text-[clamp(2rem,4.6vw,4.25rem)] leading-[1]">{content.title}</h2>
         </div>
 
+        {/* row one holds the one readable set of cards; row two repeats them for the look only */}
         <MarqueeRow id="row1" list={rowOne} />
-        <MarqueeRow id="row2" list={rowTwo} reverse flip />
-
+        <MarqueeRow id="row2" list={rowTwo} reverse flip decorative />
       </motion.div>
     </section>
   );

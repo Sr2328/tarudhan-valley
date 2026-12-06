@@ -78,29 +78,44 @@ const locationSchema = {
   ],
 };
 
+/*
+ * STYLE NOTES
+ *  - No coloured overlay or glow on any card: every card is one solid colour.
+ *  - Shadows: two shared tokens (--loc-shadow at rest, --loc-shadow-hover on hover). Edit them in one place.
+ *  - The section only clips sideways (overflow-x: clip), so shadows are never cut off at the bottom.
+ *  - Contact card uses a container query: Call + WhatsApp sit side by side when the card is wide enough,
+ *    and stack when it is narrow, whatever the screen size.
+ */
 const styles = `
-.loc { position: relative; overflow: hidden; padding: 2rem 0; }
+.loc {
+  --loc-shadow: 0 1px 2px rgb(8 38 24 / 0.06), 0 10px 22px -12px rgb(8 38 24 / 0.2), 0 30px 54px -30px rgb(8 38 24 / 0.4);
+  --loc-shadow-hover: 0 2px 4px rgb(8 38 24 / 0.08), 0 18px 34px -14px rgb(8 38 24 / 0.3), 0 38px 64px -32px rgb(8 38 24 / 0.52);
+  position: relative; overflow: hidden; padding: 2.5rem 0 3.5rem;
+}
+@supports (overflow: clip) { .loc { overflow-x: clip; overflow-y: visible; } }
 .loc-wrap { max-width: 1520px; margin: 0 auto; padding: 0 1.25rem; }
 
 .loc-head { display: grid; gap: 0.9rem; }
 .loc-title { margin: 0.6rem 0 0; max-width: 24ch; text-wrap: balance; font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3.1rem); line-height: 1.08; }
 .loc-text { margin: 0; max-width: 38rem; font-size: 14.5px; line-height: 1.7; color: var(--muted-foreground); }
 
-.loc-cards { display: grid; gap: 0.85rem; margin-top: 1.5rem; }
+.loc-cards { display: grid; gap: 1rem; margin-top: 1.5rem; }
 .loc-card {
-  position: relative; display: flex; min-width: 0; flex-direction: column; overflow: hidden;
-  padding: 1.35rem; border-radius: 1.25rem; transition: box-shadow 0.35s;
+  position: relative; display: flex; min-width: 0; flex-direction: column;
+  padding: clamp(1.25rem, 1rem + 1.2vw, 1.75rem); border-radius: 1.25rem;
+  box-shadow: var(--loc-shadow); transition: box-shadow 0.35s;
 }
-.loc-card:hover { box-shadow: 0 22px 40px -24px rgb(8 38 24 / 0.5); }
+@media (hover: hover) { .loc-card:hover { box-shadow: var(--loc-shadow-hover); } }
 .loc-num { font-size: 2rem; line-height: 1; }
 .loc-card h3 { margin: 0; font-size: 1.45rem; line-height: 1.2; }
 .loc-kicker { margin: 1.5rem 0 0.35rem; font-size: 12.5px; opacity: 0.75; }
 
-/* map card */
+/* ---- map card ---- */
 .loc-card-map { padding: 0.5rem; background: var(--card); border: 1px solid var(--border); }
 .loc-map {
   position: relative; isolation: isolate; overflow: hidden; flex: 1;
-  min-height: 240px; border-radius: 0.85rem; background: var(--muted);
+  min-height: 280px; border-radius: 0.85rem; background: var(--muted);
+  box-shadow: inset 0 0 0 1px rgb(8 38 24 / 0.08);
 }
 .loc-skeleton {
   position: absolute; inset: 0;
@@ -114,46 +129,57 @@ const styles = `
 }
 .loc-iframe.is-ready { opacity: 1; }
 .loc-map:hover .loc-iframe { filter: grayscale(0) saturate(1); }
-.loc-where { padding: 0.9rem 0.6rem 0.4rem; }
+.loc-where { padding: 0.9rem 0.6rem 0.5rem; }
 .loc-where h3 { display: flex; align-items: center; gap: 0.45rem; font-size: 1.1rem; }
 .loc-where h3 svg { flex: none; color: var(--primary); }
 .loc-where address { margin-top: 0.35rem; font-size: 13px; font-style: normal; line-height: 1.6; color: var(--muted-foreground); }
 
-/* contact card */
-.loc-card-cta { background: var(--deep); color: var(--primary-foreground); }
-.loc-card-cta .loc-num { color: var(--lime); }
-.loc-card-cta::before {
-  content: ""; position: absolute; right: -5rem; top: -5rem; width: 15rem; height: 15rem; pointer-events: none;
-  border-radius: 9999px; background: radial-gradient(circle, color-mix(in oklab, var(--lime) 30%, transparent), transparent 70%);
-  animation: loc-glow 5s ease-in-out infinite alternate;
+/* ---- contact card: solid dark, no overlay ---- */
+.loc-card-cta {
+  background: var(--deep); color: var(--primary-foreground);
+  box-shadow: var(--loc-shadow), inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  container-type: inline-size;
 }
-@keyframes loc-glow { to { transform: translate(-2rem, 1.5rem) scale(1.15); } }
+@media (hover: hover) { .loc-card-cta:hover { box-shadow: var(--loc-shadow-hover), inset 0 0 0 1px rgb(255 255 255 / 0.08); } }
+.loc-card-cta .loc-num { color: var(--lime); }
 .loc-checks { display: grid; gap: 0.55rem; margin: 1rem 0 1.25rem; padding: 0; list-style: none; font-size: 13.5px; }
 .loc-checks li { display: flex; align-items: center; gap: 0.55rem; }
 .loc-checks svg { flex: none; color: var(--lime); }
-.loc-actions { display: grid; gap: 0.55rem; margin-top: auto; text-align: center; }
-.loc-number { font-size: 13px; opacity: 0.85; }
+.loc-actions { display: grid; gap: 0.6rem; margin-top: auto; text-align: center; }
+.loc-number {
+  display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center;
+  font-size: 13px; opacity: 0.85;
+}
 .loc-number:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* roomy card: Call and WhatsApp side by side, number underneath */
+@container (min-width: 17.5rem) {
+  .loc-actions { grid-template-columns: 1fr 1fr; }
+  .loc-number { grid-column: 1 / -1; }
+}
 
-/* points card */
-.loc-card-points { background: var(--lime); color: #0c3b25; }
+/* ---- road links card: solid lime, no overlay ---- */
+.loc-card-points { background: var(--lime); color: #0c3b25; border: 1px solid rgb(12 59 37 / 0.12); }
 .loc-card-points h3 { margin-top: 1.5rem; }
 .loc-points { margin: 0.9rem 0 0; padding: 0; list-style: none; }
 .loc-points li { padding: 0.7rem 0; border-top: 1px solid rgb(12 59 37 / 0.2); font-size: 13px; line-height: 1.55; }
 .loc-points li:last-child { padding-bottom: 0; }
 .loc-points strong { display: block; font-weight: 600; }
 
+/* ---- buttons ---- */
 .loc-btn, .loc-dir {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
   height: 2.75rem; padding: 0 1.1rem; border-radius: 9999px;
-  font-size: 13px; font-weight: 500; white-space: nowrap; transition: transform 0.3s;
+  font-size: 13px; font-weight: 500; white-space: nowrap; transition: transform 0.3s, box-shadow 0.3s;
 }
 .loc-btn:hover, .loc-dir:hover { transform: translateY(-2px); }
-.loc-btn-primary { background: var(--lime); color: #0c3b25; --ripple: 200 241 80; }
+.loc-btn-primary { background: var(--lime); color: #0c3b25; --ripple: 200 241 80; box-shadow: 0 10px 22px -12px rgb(0 0 0 / 0.55); }
 .loc-btn-ghost { border: 1px solid rgb(255 255 255 / 0.3); --ripple: 37 211 102; }
-.loc-dir { width: 100%; margin-top: 0.8rem; background: var(--primary); color: var(--primary-foreground); }
+.loc-dir { width: 100%; margin-top: 0.8rem; background: var(--primary); color: var(--primary-foreground); box-shadow: 0 12px 24px -14px rgb(8 38 24 / 0.6); }
+.loc-dir:hover { box-shadow: 0 16px 28px -14px rgb(8 38 24 / 0.7); }
 .loc-dir svg:last-child { transition: transform 0.3s; }
 .loc-dir:hover svg:last-child { transform: translate(2px, -2px); }
+.loc-btn:focus-visible, .loc-number:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.loc-dir:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 
 /* Call + WhatsApp take turns every 1.2s */
 .loc-pulse { position: relative; }
@@ -179,23 +205,30 @@ const styles = `
   30% { transform: scale(1.15); }
 }
 
-@media (min-width: 640px) { .loc-wrap { padding: 0 2rem; } }
+/* ---- breakpoints ---- */
+@media (min-width: 480px) {
+  .loc-map { min-height: 320px; }
+}
+@media (min-width: 640px) {
+  .loc-wrap { padding: 0 2rem; }
+  .loc-cards { gap: 1.1rem; }
+}
 @media (min-width: 768px) {
-  .loc { padding: 2.75rem 0; }
+  .loc { padding: 3.5rem 0 4.5rem; }
   .loc-wrap { padding: 0 3rem; }
   .loc-head { grid-template-columns: 1.1fr 1fr; align-items: end; gap: 2rem; }
-  .loc-cards { grid-template-columns: 1fr 1fr; }
+  .loc-cards { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
   .loc-card-map { grid-column: 1 / -1; }
-  .loc-map { min-height: 300px; }
+  .loc-map { min-height: 360px; }
 }
 @media (min-width: 1024px) {
   .loc-wrap { padding: 0 4rem; }
-  .loc-cards { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.1fr); }
+  .loc-cards { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.5rem; }
   .loc-card-map { grid-column: auto; }
-  .loc-map { min-height: 260px; }
+  .loc-map { min-height: 280px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .loc-card-cta::before, .loc-skeleton, .loc-ring, .loc-pop, .loc-pulse::after { animation: none; }
+  .loc-skeleton, .loc-ring, .loc-pop, .loc-pulse::after { animation: none; }
   .loc-iframe, .loc-card, .loc-btn, .loc-dir, .loc-dir svg { transition: none; }
 }
 `;
