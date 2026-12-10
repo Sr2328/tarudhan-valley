@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { motion } from "framer-motion";
-import { ArrowUpRight, Check, MessageCircle, Phone, X } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Check, Crown, Flag, MessageCircle, Phone, X } from "lucide-react";
 import { reveal } from "@/lib/motion-variants";
 import { SectionLabel } from "./section-label";
 import Orchadhome from "../../assets/Orchand-Homes-Tarudhan.png"
@@ -9,10 +9,15 @@ import Studio from "../../assets/Studio-Appartments.png"
 import Pool from "../../assets/Sunset Serenity at the Luxury Resort Pool.png"
 import Ground from "../../assets/Tarudhan-golf.png"
 import TarudhanValley from "../../assets/Tarudhan-Aerial.png"
+import ManagerImage from "@/assets/Premium Golf Club Card Presentation (1).png"
+
 const CONTACT = {
   phone: "+919999012392",
   whatsapp: "919999012392", // TODO: confirm this number is on WhatsApp
 };
+
+/** TODO: set the number for "free for the first N buyers", e.g. 50. Leave null to say "free for buyers in this deal". */
+const OFFER_SLOTS: number | null = null;
 
 type Spec = [string, string];
 
@@ -23,7 +28,7 @@ type Home = {
   heading: string; // keyword-rich heading used on the details page
   detail: string;
   short: string; // one-line teaser under the title on the card
-  src: string; // TODO: replace with each home's own photo, e.g. /images/residences/studio.webp
+  src: string;
   pos: string;
   alt: string;
   about: string;
@@ -156,6 +161,87 @@ function Specs({ rows }: { rows: Spec[] }) {
   );
 }
 
+/* ------------------------------------------------------------------ one card: personal manager + membership offer */
+function ManagerCard({ title, phoneTel, whatsappHref }: { title: string; phoneTel: string; whatsappHref: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.aside
+      aria-labelledby="pm-heading"
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      className="relative isolate mt-10 overflow-hidden rounded-[1.5rem] border border-border bg-card"
+    >
+      {/* soft green and lime glow behind the person */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(60% 75% at 80% 85%, color-mix(in oklab, var(--lime) 38%, transparent), transparent 70%), linear-gradient(120deg, transparent 40%, color-mix(in oklab, var(--secondary) 80%, transparent))",
+        }}
+      />
+
+      <div className="grid min-h-[290px] grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] sm:min-h-[310px] md:min-h-[330px] md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        {/* ---------- text ---------- */}
+        <div className="flex min-w-0 flex-col justify-center gap-3 py-5 pl-4 pr-1 sm:gap-3.5 sm:py-7 sm:pl-7 md:pl-9">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/25 bg-lime/50 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-deep sm:text-[11px]">
+            <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" /> Limited-time offer
+          </span>
+
+          <div>
+            <h3 id="pm-heading" className="serif-display text-balance text-[clamp(1.3rem,0.95rem+1.7vw,2.1rem)] leading-[1.05]">
+              Your personal manager
+            </h3>
+            <p className="mt-2 max-w-[40ch] text-[12.5px] leading-[1.45] text-muted-foreground sm:text-sm sm:leading-6">
+              Enquire about {title} today and your <strong className="font-semibold text-foreground">golf &amp; club membership is free</strong>.{" "}
+              {OFFER_SLOTS ? `Free for the first ${OFFER_SLOTS} buyers in this deal.` : "Free for buyers in this deal."}
+            </p>
+          </div>
+
+          <ul className="flex flex-wrap gap-1.5" aria-label="Membership included">
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/70 px-2.5 py-1.5 text-[11.5px] font-medium sm:text-xs">
+              <Flag className="size-3.5 text-primary" aria-hidden="true" /> Golf membership
+            </li>
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/70 px-2.5 py-1.5 text-[11.5px] font-medium sm:text-xs">
+              <Crown className="size-3.5 text-primary" aria-hidden="true" /> Club membership
+            </li>
+          </ul>
+
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <a href={phoneTel} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97] sm:px-5 sm:text-sm">
+              <Phone className="size-4" aria-hidden="true" /> Call now
+            </a>
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Claim your free membership on WhatsApp" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-lime text-deep transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97] sm:w-auto sm:gap-2 sm:px-4 sm:text-sm sm:font-medium">
+              <MessageCircle className="size-[18px]" aria-hidden="true" />
+              <span className="hidden sm:inline">Claim on WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        {/* ---------- person holding the membership card ---------- */}
+        <div className="relative flex items-end justify-end self-stretch">
+          <motion.img
+            src={ManagerImage}
+            alt="Your personal manager, holding the Tarudhan Valley golf club membership card"
+            width={600}
+            height={827}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            initial={reduce ? false : { opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="block h-auto w-[125%] max-w-none select-none drop-shadow-[0_10px_20px_rgb(0_0_0/0.18)] sm:w-[110%]"
+          />
+        </div>
+      </div>
+    </motion.aside>
+  );
+}
+
 /* ------------------------------------------------------------------ details page */
 function DetailPage({ home, onClose }: { home: Home; onClose: () => void }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -167,6 +253,7 @@ function DetailPage({ home, onClose }: { home: Home; onClose: () => void }) {
 
   const wa = (m: string) => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(m)}`;
   const waGeneral = wa(`Hi, I'd like details about ${home.title} at Tarudhan Valley.`);
+  const waMember = wa(`Hi, I'd like to claim the free golf and club membership with ${home.title} at Tarudhan Valley.`);
   const tel = `tel:${CONTACT.phone}`;
 
   useEffect(() => {
@@ -278,13 +365,11 @@ function DetailPage({ home, onClose }: { home: Home; onClose: () => void }) {
             ))}
           </ul>
 
-          <p className="mt-10 text-[12px] leading-5 text-muted-foreground">
-            Imagery is illustrative. Sizes are indicative and may change; please confirm availability and specifications with the developer.
-          </p>
+          <ManagerCard title={home.title} phoneTel={tel} whatsappHref={waMember} />
         </div>
 
         {/* Enquiry card */}
-        <aside className="h-fit rounded-3xl bg-deep p-5 text-primary-foreground md:p-7 lg:sticky lg:top-24">
+        <aside id="res-enquire" className="h-fit scroll-mt-24 rounded-3xl bg-deep p-5 text-primary-foreground md:p-7 lg:sticky lg:top-24">
           {sent ? (
             <div className="py-6 text-center" role="status" aria-live="polite">
               <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-lime text-deep"><Check className="size-6" aria-hidden="true" /></span>

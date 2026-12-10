@@ -19,6 +19,7 @@ import {
   ResortNavigation,
   StatementSection,
 } from "@/components/sections";
+import { OfferPopup } from "@/components/sections/offer-popup";
 import { CursorRing } from "@/components/sections/cursor-ring";
 import { OwnershipSection } from "@/components/sections/OwnershipSection";
 import { Preloader } from "@/components/sections/preloader";
@@ -67,6 +68,8 @@ function Index() {
         <InvitationSection />
       </main>
       <ResortFooter />
+      {/* Callback + free membership offer: opens 4s after the page loads, once per visit */}
+      <OfferPopup />
     </>
   );
 }

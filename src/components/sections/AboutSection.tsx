@@ -369,11 +369,11 @@ export function AboutSection() {
               className="serif-display text-[clamp(1.5rem,0.9rem+2vw,2.6rem)] leading-[1.1] tracking-[-0.03em]"
             />
 
-            <motion.dl {...fadeUp(0.1)} className="grid grid-cols-3 divide-x divide-border border-t border-border pt-4">
-              {milestones.map((m, i) => (
-                <div key={m.value} className={i === 0 ? "pr-3 sm:pr-5" : "px-3 sm:px-5"}>
-                  <dt className="serif-display text-xl leading-none text-primary sm:text-2xl md:text-[1.7rem]">{m.value}</dt>
-                  <dd className="mt-1.5 text-[11px] leading-4 text-muted-foreground sm:text-xs sm:leading-5">{m.label}</dd>
+            <motion.dl {...fadeUp(0.1)} className="grid grid-cols-2 divide-x divide-border border-t border-border pt-4">
+              {milestones.slice(0, 2).map((m, i) => (
+                <div key={m.value} className={i === 0 ? "pr-4 sm:pr-6" : "pl-4 sm:pl-6"}>
+                  <dt className="serif-display text-3xl leading-none text-primary sm:text-4xl md:text-[2.6rem]">{m.value}</dt>
+                  <dd className="mt-2 text-[13px] leading-5 text-muted-foreground sm:text-sm sm:leading-6">{m.label}</dd>
                 </div>
               ))}
             </motion.dl>

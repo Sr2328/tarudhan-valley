@@ -1,13 +1,14 @@
 import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
-import { ArrowLeft, ArrowUpRight, BadgeCheck, Building2, Check, LandPlot, Palette, Plus, Ruler, Tag, type LucideIcon } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowUpRight, BadgeCheck, Building2, Check, Crown, Flag, LandPlot, MessageCircle, Palette, Plus, Ruler, Tag, type LucideIcon } from "lucide-react";
 import { reveal } from "../../lib/motion-variants";
 import { CONTACT, whatsappLink } from "../../lib/contact";
 import { residences, type Residence, type SpecIcon } from "../../lib/residences";
 import { SectionLabel } from "../sections/section-label";
 import { DetailHeader } from "../sections/detail-header";
 import { ContactPanel, StickyActionBar } from "./contact-actions";
+import MembershipCard from "@/assets/golf-membership-card.webp";
 
 const specIcons: Record<SpecIcon, LucideIcon> = {
   style: Palette,
@@ -32,6 +33,94 @@ const faqs = [
   ["Do the pictures show the exact unit?", "Images are illustrative. Ask to see the actual unit during your visit."],
 ] as const;
 
+/* ------------------------------------------------------------------ membership offer */
+/** TODO: set the number for "free for the first N buyers", e.g. 50. Leave null to say "free for buyers in this deal". */
+const OFFER_SLOTS: number | null = null;
+
+const memberPerks = [
+  { icon: Flag, title: "Golf membership", text: "Play the nine-hole course by Graham Cooke." },
+  { icon: Crown, title: "Club membership", text: "Clubhouse, spa, pool and sports facilities." },
+] as const;
+
+const memberStyles = `
+@keyframes rd-float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(-1deg); } }
+.rd-float { animation: rd-float 6s ease-in-out infinite; }
+@keyframes rd-shine { 0% { transform: translateX(-120%) skewX(-18deg); } 55%,100% { transform: translateX(300%) skewX(-18deg); } }
+.rd-shine { position:absolute; inset:0; overflow:hidden; border-radius:5%/8%; pointer-events:none; }
+.rd-shine::after { content:""; position:absolute; top:0; bottom:0; width:30%; background:linear-gradient(90deg,transparent,rgb(255 255 255 / .3),transparent); animation:rd-shine 4.5s ease-in-out 1s infinite; }
+@media (prefers-reduced-motion: reduce) { .rd-float { animation:none; transform:rotate(-2deg); } .rd-shine::after { animation:none; } }
+`;
+
+function MembershipOffer({ title }: { title: string }) {
+  const reduce = useReducedMotion();
+  const wa = whatsappLink(`Hello, I'd like to claim the free golf and club membership with ${title} at Tarudhan Valley.`);
+
+  return (
+    <motion.section initial="hidden" whileInView="show" viewport={viewport} variants={reveal} aria-labelledby="member-heading" id="membership" className={ANCHOR}>
+      <style>{memberStyles}</style>
+      <SectionLabel>Membership offer</SectionLabel>
+
+      <div className="relative mt-4 overflow-hidden rounded-[1.5rem] border border-white/15 bg-deep p-5 text-primary-foreground sm:p-7 md:p-9">
+        <div className="pointer-events-none absolute -left-20 -top-20 size-72 rounded-full bg-lime/20 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-24 right-0 size-72 rounded-full bg-gold/20 blur-3xl" aria-hidden="true" />
+
+        <div className="relative grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10">
+          {/* card: first on phones, on the right from md up */}
+          <div className="order-first mx-auto w-[min(62%,220px)] md:order-last md:mx-0 md:w-[240px] lg:w-[260px] xl:w-[290px]">
+            <div className={reduce ? "" : "rd-float"}>
+              <div className="relative drop-shadow-[0_18px_26px_rgb(0_0_0/0.55)]">
+                <img src={MembershipCard} alt="Tarudhan Valley golf club membership card" width={760} height={453} loading="lazy" decoding="async" draggable={false} className="block w-full" />
+                <span className="rd-shine" aria-hidden="true" />
+              </div>
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-2 rounded-full border border-lime/50 bg-lime/15 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-lime">
+              <span className="size-1.5 rounded-full bg-lime" aria-hidden="true" /> Limited-time offer
+            </span>
+            <h2 id="member-heading" className="serif-display mt-4 text-balance text-[clamp(1.75rem,1.2rem+2.2vw,2.75rem)] leading-[1.05]">
+              Golf &amp; club membership, <span className="text-lime">free.</span>
+            </h2>
+            <p className="mt-3 max-w-lg text-sm leading-6 text-primary-foreground/80 md:text-[15px] md:leading-7">
+              {OFFER_SLOTS ? (
+                <>Enquire today and your membership is on us. Free for the first <strong className="font-semibold text-white">{OFFER_SLOTS} buyers</strong> in this deal.</>
+              ) : (
+                <>Enquire today and your membership is on us. Free for buyers in this deal.</>
+              )}
+            </p>
+
+            <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+              {memberPerks.map((p) => {
+                const Icon = p.icon;
+                return (
+                  <li key={p.title} className="flex min-w-0 items-start gap-2.5 rounded-xl border border-white/15 bg-white/[0.07] p-3 backdrop-blur-md">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-lime text-deep"><Icon className="size-4" aria-hidden="true" /></span>
+                    <span className="min-w-0 leading-tight">
+                      <span className="block text-sm font-medium">{p.title}</span>
+                      <span className="mt-0.5 block text-xs leading-[1.35] text-primary-foreground/70">{p.text}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="mt-6 grid gap-2.5 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-lime px-6 text-[15px] font-medium text-deep transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.98]">
+                <MessageCircle className="size-4" aria-hidden="true" /> Claim on WhatsApp
+              </a>
+              <a href="#callback" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/35 px-6 text-[15px] font-medium transition-colors duration-300 hover:bg-white/10">
+                Request a call back <ArrowUpRight className="size-4" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.section>
+  );
+}
+
+/* ------------------------------------------------------------------ page */
 export function ResidenceDetail({ residence: r }: { residence: Residence }) {
   // Client-side navigation keeps the previous scroll position; start each page at the top.
   useEffect(() => {
@@ -45,6 +134,7 @@ export function ResidenceDetail({ residence: r }: { residence: Residence }) {
     ["About", "overview"],
     ...(r.variants ? [["Layouts", "layouts"]] : []),
     ["Amenities", "highlights"],
+    ["Membership", "membership"],
     ["Gallery", "photos"],
     ["Questions", "questions"],
     ["Enquire", "enquire"],
@@ -168,6 +258,9 @@ export function ResidenceDetail({ residence: r }: { residence: Residence }) {
                 ))}
               </ul>
             </motion.section>
+
+            {/* Membership offer */}
+            <MembershipOffer title={r.title} />
 
             {/* Gallery */}
             <motion.section initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.1 }} variants={reveal} aria-labelledby="gallery-heading" id="photos" className={ANCHOR}>
