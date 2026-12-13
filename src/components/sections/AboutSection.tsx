@@ -158,7 +158,12 @@ const features: Feature[] = [
 /** The four cards beside the photo in the "key facts" block. */
 const keyFacts = [
   { label: "Project area", value: "65 acres", note: "Gated, landscaped and green.", tone: "plain" },
-  { label: "Total units", value: "141", note: "Studio apartments and villas.", tone: "plain" },
+  {
+    label: "Total units",
+    value: "212",
+    note: "130 villas and 82 studio apartments.",
+    tone: "plain"
+  },
   { label: "Status", value: "Completed", note: "The community is built and ready.", tone: "lime" },
   { label: "Price", value: "On request", note: "Ask about current availability.", tone: "dark" },
 ] as const;

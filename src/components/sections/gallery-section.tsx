@@ -7,7 +7,7 @@ import LeisureClub from "../../assets/gallery/leisure-club.webp";
 import OrchardHomes from "../../assets/gallery/orchard-homes.webp";
 import StudioApartments from "../../assets/Studio-Appart.png";
 import GolfVillas from "../../assets/gallery/golf-villas.webp";
-import ClubHouse from "../../assets/gallery/club-house.webp";
+import Hotel from "../../assets/gallery/club-house.webp";
 import Restaurant from "../../assets/gallery/restaurant.webp";
 import GolfCourse from "../../assets/gallery/golf-course.webp";
 import AerialView from "../../assets/gallery/aerial-view.webp";
@@ -62,12 +62,13 @@ const slides: Slide[] = [
     desc: "2 BHK and 3 BHK villas by the course, on 250 and 350 sq yd plots.",
   },
   {
-    src: ClubHouse, pos: "50% 55%",
-    alt: "Stone-clad clubhouse entrance lit up at dusk, Tarudhan Valley",
-    tag: "Community", title: "Clubhouse",
-    desc: "A stone-clad entrance and warm evening light welcome you to the social heart of the community.",
-  },
-  {
+    src: Hotel,
+    pos: "50% 55%",
+    alt: "Lemon Tree Hotel at Tarudhan Valley Golf Resort, Manesar, Gurugram, showcasing its welcoming hotel entrance and resort architecture.",
+    tag: "Hospitality",
+    title: "Lemon Tree Hotel",
+    desc: "Discover a relaxing hospitality experience at Lemon Tree Hotel, Tarudhan Valley, surrounded by lush greenery, golf course views and the tranquil charm of a resort setting.",
+  }, {
     src: Restaurant, pos: "50% 55%",
     alt: "Restaurant with buffet counter and floor-to-ceiling windows over the golf course at Tarudhan Valley",
     tag: "Community", title: "The restaurant",
