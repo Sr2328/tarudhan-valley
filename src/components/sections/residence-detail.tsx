@@ -8,7 +8,7 @@ import { residences, type Residence, type SpecIcon } from "../../lib/residences"
 import { SectionLabel } from "../sections/section-label";
 import { DetailHeader } from "../sections/detail-header";
 import { ContactPanel, StickyActionBar } from "./contact-actions";
-import MembershipCard from "@/assets/golf-membership-card.webp";
+import MembershipCard from "@/assets/Membership-Card.png";
 
 const specIcons: Record<SpecIcon, LucideIcon> = {
   style: Palette,
