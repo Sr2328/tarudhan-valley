@@ -2,6 +2,7 @@
 /**
  * Central SEO configuration for Tarudhan Valley.
  * Focus: Tarudhan Valley as the primary brand and search entity.
+ * Location focus: Village Dadu, Near Sector 79, Gurugram.
  *
  * SETUP: Set VITE_SITE_URL in .env before launch.
  */
@@ -18,15 +19,15 @@ export const SITE_URL = (
 export const SITE_NAME = "Tarudhan Valley Golf Resort";
 
 export const SEO = {
-  title: "Tarudhan Valley Manesar | Golf Villas & Resort Living",
+  title: "Tarudhan Valley Near Sector 79, Gurugram | Golf Villas & Resort Living",
   description:
-    "Explore Tarudhan Valley, a 65-acre gated golf community in Manesar, Gurugram, featuring ready-to-move studios, 2 & 3 BHK golf villas and a nine-hole golf course.",
-  ogTitle: "Tarudhan Valley | Golf Villas, Greenery & Resort Living",
+    "Explore Tarudhan Valley Golf Resort near Sector 79, Gurugram, Haryana. Discover a 65-acre gated golf community featuring ready-to-move studios, 2 & 3 BHK golf villas and a nine-hole golf course.",
+  ogTitle: "Tarudhan Valley | Golf Villas Near Sector 79, Gurugram",
   ogDescription:
-    "Discover Tarudhan Valley, a 65-acre golf community in Manesar, Gurugram, featuring golf villas, studio apartments, clubhouse, spa and a nine-hole golf course designed by Graham Cooke.",
+    "Discover Tarudhan Valley, a 65-acre gated golf community near Sector 79, Gurugram, featuring golf villas, studio apartments, clubhouse, spa and a nine-hole golf course designed by Graham Cooke.",
   image: `${SITE_URL}/images/tarudhan-og.jpg`,
   imageAlt:
-    "Aerial view of golf course, greenery and residences at Tarudhan Valley, Manesar",
+    "Aerial view of golf course, greenery and residences at Tarudhan Valley, Village Dadu, near Sector 79, Gurugram",
   locale: "en_IN",
   lang: "en-IN",
 } as const;
@@ -34,12 +35,12 @@ export const SEO = {
 /**
  * Keyword strategy:
  * Tarudhan Valley is the primary brand.
- * No unrelated developer or brand-name targeting.
+ * Location targeting focuses on Sector 79 and Gurugram.
  */
 export const KEYWORDS = {
   primary: [
     "tarudhan valley",
-    "tarudhan valley manesar",
+    "tarudhan valley near sector 79",
     "tarudhan valley golf resort",
     "tarudhan valley golf villas",
     "tarudhan valley gurugram",
@@ -49,22 +50,22 @@ export const KEYWORDS = {
 
   commercial: [
     "golf villas in gurugram",
-    "golf villas in manesar",
-    "golf course villas manesar",
+    "golf villas near sector 79 gurgaon",
+    "golf course villas gurugram",
     "gated golf community gurugram",
-    "ready to move villas manesar",
-    "studio apartments manesar",
-    "2 bhk villas in manesar",
-    "3 bhk villas in manesar",
+    "ready to move villas gurugram",
+    "studio apartments gurugram",
+    "2 bhk villas in gurugram",
+    "3 bhk villas in gurugram",
     "luxury villas in gurugram",
     "golf course residences near gurgaon",
-    "residential property in manesar",
+    "residential property near sector 79 gurgaon",
     "weekend homes near gurugram",
   ],
 
   informational: [
     "tarudhan valley golf course",
-    "tarudhan valley golf resort manesar",
+    "tarudhan valley golf resort gurugram",
     "9 hole golf course gurugram",
     "graham cooke golf course india",
     "golf resort near delhi",
@@ -74,21 +75,23 @@ export const KEYWORDS = {
   ],
 
   local: [
-    "manesar",
-    "tauru",
-    "dadu",
-    "bissar akbarpur",
-    "gurugram",
+    "sector 79 gurugram",
+    "near sector 79 gurgaon",
+    "village dadu gurugram",
+    "dadu gurugram",
     "naurangpur tauru road",
-    "golf villas near manesar",
+    "golf villas near sector 79",
+    "golf resort gurugram",
+    "gurugram",
+    "gurgaon",
   ],
 
   hindi: [
     "तरुधन वैली",
-    "तरुधन वैली मानेसर",
+    "तरुधन वैली गुरुग्राम",
     "तरुधन वैली गोल्फ रिजॉर्ट",
+    "सेक्टर 79 गुरुग्राम गोल्फ विला",
     "गुरुग्राम गोल्फ विला",
-    "मानेसर विला",
   ],
 } as const;
 
@@ -109,7 +112,7 @@ export function seoMeta() {
         "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
     },
     { name: "geo.region", content: "IN-HR" },
-    { name: "geo.placename", content: "Manesar, Gurugram" },
+    { name: "geo.placename", content: "Village Dadu, Near Sector 79, Gurugram" },
 
     // Open Graph
     { property: "og:type", content: "website" },
@@ -195,7 +198,7 @@ export function buildJsonLd() {
         name: SITE_NAME,
         alternateName: [
           "Tarudhan Valley",
-          "Tarudhan Valley Manesar",
+          "Tarudhan Valley Near Sector 79",
           "Tarudhan Valley Golf Resort",
         ],
         description: SEO.ogDescription,
@@ -205,17 +208,18 @@ export function buildJsonLd() {
           "@type": "PostalAddress",
           streetAddress:
             "Village Dadu, Tarudhan Valley Golf Resort, Naurangpur–Tauru Road",
-          addressLocality: "Bissar Akbarpur",
+          addressLocality: "Near Sector 79, Gurugram",
           addressRegion: "Haryana",
           postalCode: "122105",
           addressCountry: "IN",
         },
         areaServed: [
-          "Manesar",
+          "Village Dadu",
+          "Sector 79, Gurugram",
           "Gurugram",
           "Delhi NCR",
         ],
-        telephone: "+91-88820-12012",
+        telephone: "+91-99990-12392",
         amenityFeature: amenities.map((a) => ({
           "@type": "LocationFeatureSpecification",
           name: a.title,

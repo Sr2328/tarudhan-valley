@@ -21,15 +21,17 @@ const TarudhanValley = "/images/tarudhan-hero.webp";
  * SEO: verify the 65 acres / 141 units figures with the developer before publishing.
  * ===================================================================== */
 
+
 const intro = {
   label: "About Tarudhan Valley Golf Resort",
   heading: "A gated golf community, grown on the greens.",
   aboutTitle: "About Tarudhan Valley",
   /** One paragraph: who we are and where the legacy comes from. */
   aboutText:
-    "Spread across 65 lush green acres in Manesar, Gurugram, Tarudhan Valley Golf Resort is an exclusive gated golf community of villas, studio apartments and Balinese-style cottages, set around a nine-hole course designed by Graham Cooke. Developed by Silverglades and described by its developer as India's first gated golf community, it brings a completed residential community together with a clubhouse, spa and a resort hotel operated by Lemon Tree Hotels.",
-  statement: "Shaped around nine holes of golf and 65 green acres, in one gated valley.",
+    "Spread across 65 lush green acres in Tauru, near Sector 79, Gurugram, Tarudhan Valley Golf Resort is an exclusive gated golf community of villas, studio apartments and Balinese-style cottages, set around a nine-hole course designed by Graham Cooke. Developed by Silverglades and described by its developer as India's first gated golf community, it brings a completed residential community together with a clubhouse, spa and a resort hotel operated by Lemon Tree Hotels.",
+  statement: "Shaped around nine holes of golf and 65 green acres, in one gated valley near Sector 79, Gurugram.",
 } as const;
+
 
 type Story = { src: string; alt: string; pos: string; n: string; title: string; line: string };
 
@@ -436,7 +438,7 @@ export function AboutSection() {
             <motion.div variants={reveal}>
               <h2 className="serif-display max-w-3xl text-balance text-[clamp(2.1rem,1.4rem+2.8vw,3.9rem)] leading-[1.05]">Tarudhan Valley key facts: size, units and price</h2>
               <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground md:text-base">
-                Tarudhan Valley studio apartments and golf villas in Manesar are priced on request. Ask about unit types, current availability and permitted use. RERA: N/A, as listed.
+                Tarudhan Valley studio apartments and golf villas at Village Dadu, near Sector 79, Tauru Road, Gurugram, are priced on request. Ask about unit types, current availability and permitted use. RERA: N/A, as listed.
               </p>
               <ul aria-label="On the property" className="mt-5 flex flex-wrap gap-2">
                 {onProperty.map((item) => (

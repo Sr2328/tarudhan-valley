@@ -216,7 +216,7 @@ export const faqItems = [
   {
     question: "Where is Tarudhan Valley located?",
     answer:
-      "Tarudhan Valley is located near Village Dadu on Naurangpur–Tauru Road, Manesar, Gurugram, Haryana.",
+      "Tarudhan Valley Golf Resort is located near Sector 79, Gurugram, Haryana, in the Manesar region, offering convenient connectivity to New Gurugram and surrounding areas.",
   },
   {
     question: "How large is Tarudhan Valley?",

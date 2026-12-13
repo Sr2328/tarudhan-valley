@@ -7,14 +7,15 @@
  * The "What are the two acreage figures about?" question is kept word-for-word because
  * src/test/tarudhan-data.test.ts looks it up.
  */
+
 export const faqItems = [
   {
     question: "What is Tarudhan Valley Golf Resort?",
-    answer: "Tarudhan Valley Golf Resort is a completed, gated golf community in Manesar, Gurugram. Spread across 65 acres, it features a nine-hole golf course designed by Graham Cooke and is known for its distinctive golf lifestyle, landscaped surroundings and resort-style living."
+    answer: "Tarudhan Valley Golf Resort is a completed, gated golf community near Sector 79, Gurugram, Haryana. Spread across 65 acres, it features a nine-hole golf course designed by Graham Cooke and is known for its distinctive golf lifestyle, landscaped surroundings and resort-style living."
   },
   {
     question: "Where is Tarudhan Valley located?",
-    answer: "Tarudhan Valley is at Village Dadu, on Naurangpur–Tauru Road, Bissar Akbarpur, Haryana 122105, in the Manesar area of Gurugram district. Use the Location section on this page for the map and directions."
+    answer: "Tarudhan Valley Golf Resort is located at Village Dadu, on Naurangpur–Tauru Road, near Sector 79, Gurugram, Haryana 122105. Use the Location section on this page for the map and directions."
   },
   {
     question: "What types of homes are available at Tarudhan Valley?",

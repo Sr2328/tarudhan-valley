@@ -19,13 +19,12 @@ const MAP_LINK = "https://www.google.com/maps/search/?api=1&query=Tarudhan+Valle
 /* SEO: ONE canonical address. Use these exact lines in the footer, the Google Business Profile and anywhere
    else the address appears (consistent NAP). TODO: replace with the address exactly as Google Maps shows it. */
 const ADDRESS = {
-  street: "Village Dadu, Tarudhan Valley Golf Resort, Naurangpur–Tauru Road",
-  locality: "Bissar Akbarpur",
+  street: "Tarudhan Valley Golf Resort, Village Dadu, Naurangpur–Tauru Road",
+  locality: "Dadu, Manesar, Near Sector 79, Gurugram",
   region: "Haryana",
   postalCode: "122105",
   country: "IN",
 } as const;
-
 /* SEO: road links, from published sources. No distances or drive times are stated here on purpose:
    TODO measure them on Google Maps (to Gurugram, IGI Airport, Cyber City) and add them as extra lines. */
 const access = [
@@ -284,8 +283,8 @@ export function LocationSection() {
             <div className="loc-where">
               <h3 className="serif-display"><MapPin size={18} aria-hidden="true" /> Tarudhan Valley Golf Resort</h3>
               <address>
-                Village Dadu, Tarudhan Valley Golf Resort, Naurangpur–Tauru Road,<br />
-                Bissar Akbarpur, Haryana 122105, India.
+                Tarudhan Valley Golf Resort, Village Dadu, Naurangpur–Tauru Road,<br />
+                Near Sector 79, Manesar, Gurugram, Haryana 122105, India.
               </address>
               <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" aria-label="Open directions to Tarudhan Valley Golf Resort in Google Maps" className="loc-dir">
                 <Navigation size={16} aria-hidden="true" /> Open directions <ArrowUpRight size={14} aria-hidden="true" />

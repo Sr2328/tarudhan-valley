@@ -5,18 +5,19 @@ import { reveal } from "@/lib/motion-variants";
 import { SectionLabel } from "./section-label";
 import Orchadhome from "../../assets/Orchand-Homes-Tarudhan.png"
 import Villa from "../../assets/Tarudhan-orchand.png"
-import Studio from "../../assets/Studio-Appartments.png"
+import Studio from "../../assets/Studio-Appart.png"
 import Pool from "../../assets/Sunset Serenity at the Luxury Resort Pool.png"
 import Ground from "../../assets/Tarudhan-golf.png"
 import TarudhanValley from "../../assets/Tarudhan-Aerial.png"
-import ManagerImage from "@/assets/Premium Golf Club Card Presentation (1).png"
+import MembershipImage from "@/assets/Premium Golf Club Card Presentation (1).png"
+
 
 const CONTACT = {
   phone: "+919999012392",
   whatsapp: "919999012392", // TODO: confirm this number is on WhatsApp
 };
 
-/** TODO: set the number for "free for the first N buyers", e.g. 50. Leave null to say "free for buyers in this deal". */
+/** TODO: set the number for "free for the first N buyers", e.g. 50. Leave null to say "free with this deal". */
 const OFFER_SLOTS: number | null = null;
 
 type Spec = [string, string];
@@ -161,80 +162,75 @@ function Specs({ rows }: { rows: Spec[] }) {
   );
 }
 
-/* ------------------------------------------------------------------ one card: personal manager + membership offer */
-function ManagerCard({ title, phoneTel, whatsappHref }: { title: string; phoneTel: string; whatsappHref: string }) {
+/* ------------------------------------------------------------------ buyer's golf + club membership offer
+ * Background: fairway mowing stripes + course contour lines on deep green.
+ * Uses container queries, so it responds to the card's width, not the screen's.
+ */
+const fairwayBg = [
+  "radial-gradient(55% 70% at 80% 80%, color-mix(in oklab, var(--lime) 30%, transparent), transparent 72%)",
+  "repeating-radial-gradient(circle at 88% 108%, transparent 0 34px, rgb(255 255 255 / 0.08) 34px 35px)",
+  "repeating-linear-gradient(115deg, rgb(255 255 255 / 0.035) 0 44px, transparent 44px 88px)",
+  "linear-gradient(135deg, #07291a 0%, #0c3b25 55%, #14522f 100%)",
+].join(", ");
+
+function MembershipOffer({ title, phoneTel, whatsappHref }: { title: string; phoneTel: string; whatsappHref: string }) {
   const reduce = useReducedMotion();
   return (
     <motion.aside
-      aria-labelledby="pm-heading"
+      aria-labelledby="membership-heading"
       initial={reduce ? false : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className="relative isolate mt-10 overflow-hidden rounded-[1.5rem] border border-border bg-card"
+      className="@container relative isolate mt-10 overflow-hidden rounded-[1.5rem] text-[#faf7f0]"
+      style={{ background: fairwayBg }}
     >
-      {/* soft green and lime glow behind the person */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background:
-            "radial-gradient(60% 75% at 80% 85%, color-mix(in oklab, var(--lime) 38%, transparent), transparent 70%), linear-gradient(120deg, transparent 40%, color-mix(in oklab, var(--secondary) 80%, transparent))",
-        }}
-      />
-
-      <div className="grid min-h-[290px] grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] sm:min-h-[310px] md:min-h-[330px] md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        {/* ---------- text ---------- */}
-        <div className="flex min-w-0 flex-col justify-center gap-3 py-5 pl-4 pr-1 sm:gap-3.5 sm:py-7 sm:pl-7 md:pl-9">
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/25 bg-lime/50 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-deep sm:text-[11px]">
-            <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" /> Limited-time offer
+      <div className="grid grid-cols-1 @xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col justify-center gap-4 px-5 pt-6 pb-2 @xl:py-8 @xl:pl-8 @xl:pr-2">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-lime/40 bg-lime/10 px-3 py-1 text-xs font-medium text-lime">
+            <span className="size-1.5 rounded-full bg-lime" aria-hidden="true" /> Buyer privilege
           </span>
 
           <div>
-            <h3 id="pm-heading" className="serif-display text-balance text-[clamp(1.3rem,0.95rem+1.7vw,2.1rem)] leading-[1.05]">
-              Your personal manager
+            <h3 id="membership-heading" className="serif-display text-balance text-[clamp(1.7rem,1.1rem+3cqi,2.5rem)] leading-[1.08]">
+              Own a home. Join the club.
             </h3>
-            <p className="mt-2 max-w-[40ch] text-[12.5px] leading-[1.45] text-muted-foreground sm:text-sm sm:leading-6">
-              Enquire about {title} today and your <strong className="font-semibold text-foreground">golf &amp; club membership is free</strong>.{" "}
-              {OFFER_SLOTS ? `Free for the first ${OFFER_SLOTS} buyers in this deal.` : "Free for buyers in this deal."}
+            <p className="mt-3 max-w-[42ch] text-sm leading-6 text-[#faf7f0]/75">
+              Buyers of {title} at Tarudhan Valley get{" "}
+              <strong className="font-semibold text-[#faf7f0]">golf and club membership free</strong>
+              {OFFER_SLOTS ? `, for the first ${OFFER_SLOTS} buyers.` : " with this deal."}
             </p>
           </div>
 
-          <ul className="flex flex-wrap gap-1.5" aria-label="Membership included">
-            <li className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/70 px-2.5 py-1.5 text-[11.5px] font-medium sm:text-xs">
-              <Flag className="size-3.5 text-primary" aria-hidden="true" /> Golf membership
+          <ul className="flex flex-wrap gap-2" aria-label="Membership included">
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium">
+              <Flag className="size-3.5 text-lime" aria-hidden="true" /> Golf membership
             </li>
-            <li className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/70 px-2.5 py-1.5 text-[11.5px] font-medium sm:text-xs">
-              <Crown className="size-3.5 text-primary" aria-hidden="true" /> Club membership
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium">
+              <Crown className="size-3.5 text-lime" aria-hidden="true" /> Club membership
             </li>
           </ul>
 
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <a href={phoneTel} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97] sm:px-5 sm:text-sm">
+          <div className="flex flex-col gap-2.5 pt-1 @sm:flex-row @sm:flex-wrap">
+            <a href={phoneTel} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-lime px-6 text-sm font-semibold text-deep transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
               <Phone className="size-4" aria-hidden="true" /> Call now
             </a>
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Claim your free membership on WhatsApp" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-lime text-deep transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97] sm:w-auto sm:gap-2 sm:px-4 sm:text-sm sm:font-medium">
-              <MessageCircle className="size-[18px]" aria-hidden="true" />
-              <span className="hidden sm:inline">Claim on WhatsApp</span>
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#faf7f0]/40 px-5 text-sm font-medium transition-colors duration-300 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime">
+              <MessageCircle className="size-4" aria-hidden="true" /> Claim on WhatsApp
             </a>
           </div>
         </div>
 
-        {/* ---------- person holding the membership card ---------- */}
-        <div className="relative flex items-end justify-end self-stretch">
-          <motion.img
-            src={ManagerImage}
-            alt="Your personal manager, holding the Tarudhan Valley golf club membership card"
+        <div className="flex items-end justify-center self-end @xl:justify-end">
+          <img
+            src={MembershipImage}
+            alt="Tarudhan Valley golf club membership card being presented"
             width={600}
             height={827}
             loading="lazy"
             decoding="async"
             draggable={false}
-            initial={reduce ? false : { opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="block h-auto w-[125%] max-w-none select-none drop-shadow-[0_10px_20px_rgb(0_0_0/0.18)] sm:w-[110%]"
+            className="block h-auto w-[min(15rem,75%)] select-none drop-shadow-[0_14px_28px_rgb(0_0_0/0.35)] @xl:w-full @xl:max-w-[19rem]"
           />
         </div>
       </div>
@@ -365,7 +361,7 @@ function DetailPage({ home, onClose }: { home: Home; onClose: () => void }) {
             ))}
           </ul>
 
-          <ManagerCard title={home.title} phoneTel={tel} whatsappHref={waMember} />
+          <MembershipOffer title={home.title} phoneTel={tel} whatsappHref={waMember} />
         </div>
 
         {/* Enquiry card */}
