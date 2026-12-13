@@ -5,7 +5,7 @@ import { SectionLabel } from "./section-label";
 import SwimmingPool from "../../assets/gallery/swimming-pool.webp";
 import LeisureClub from "../../assets/gallery/leisure-club.webp";
 import OrchardHomes from "../../assets/gallery/orchard-homes.webp";
-import StudioApartments from "../../assets/gallery/studio-apartments.webp";
+import StudioApartments from "../../assets/Studio-Appart.png";
 import GolfVillas from "../../assets/gallery/golf-villas.webp";
 import ClubHouse from "../../assets/gallery/club-house.webp";
 import Restaurant from "../../assets/gallery/restaurant.webp";
