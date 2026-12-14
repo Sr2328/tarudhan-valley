@@ -16,7 +16,7 @@ const INTRO_DELAY = 2.3;
 const heroStats = [
   ["65", "acres"],
   ["09", "holes"],
-  ["141", "homes"],
+  ["212", "homes"],
 ] as const;
 
 /** Sizes the wordmark so it spans exactly the width of its container, at any screen size. */

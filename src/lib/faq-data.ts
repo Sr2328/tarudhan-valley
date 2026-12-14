@@ -51,7 +51,7 @@ export const faqItems = [
   },
   {
     question: "Is Tarudhan Valley a good place to invest in?",
-    answer: "Buyers often look at a completed community, a limited number of units (141 are listed), an on-site resort hotel and a golf lifestyle. Returns are never guaranteed and this is not financial advice, so ask the sales team for current pricing, resale and rental information and compare options before deciding."
+    answer: "Buyers often look at a completed community, a limited number of units (212 are listed), an on-site resort hotel and a golf lifestyle. Returns are never guaranteed and this is not financial advice, so ask the sales team for current pricing, resale and rental information and compare options before deciding."
   },
   {
     question: "Can a home at Tarudhan Valley be used commercially or rented out?",

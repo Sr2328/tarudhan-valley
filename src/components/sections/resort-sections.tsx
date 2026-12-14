@@ -109,7 +109,7 @@ export function ResortHero() {
           </motion.div>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.8 }} className="hidden gap-3 md:flex md:flex-col md:items-end">
-          {[["65", "acres"], ["09", "holes"], ["141", "homes"]].map(([n, label]) => <div key={n} className="flex items-center gap-3 text-right"><span className="serif-display text-3xl">{n}</span><span className="text-[11px] uppercase tracking-[0.17em] text-primary-foreground/70">{label}</span></div>)}
+          {[["65", "acres"], ["09", "holes"], ["232", "homes"]].map(([n, label]) => <div key={n} className="flex items-center gap-3 text-right"><span className="serif-display text-3xl">{n}</span><span className="text-[11px] uppercase tracking-[0.17em] text-primary-foreground/70">{label}</span></div>)}
         </motion.div>
       </div>
       <a href="#overview" className="absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-primary-foreground/75">

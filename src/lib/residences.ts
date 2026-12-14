@@ -1,7 +1,7 @@
 /**
  * Residence detail data.
  * Sizes are the rough figures supplied by the client; confirm with the developer before launch.
- * Community-wide facts (65 acres, 141 units, amenities) come from the developer's project page.
+ * Community-wide facts (65 acres, 212 units, amenities) come from the developer's project page.
  */
 
 export type SpecIcon = "style" | "size" | "plot" | "type" | "units" | "status" | "price";
@@ -39,7 +39,7 @@ const communityHighlights = [
   "Gated, landscaped 65-acre community",
 ];
 
-const communityUnits = { icon: "units" as const, label: "Units in the community", value: "141, across all home types" };
+const communityUnits = { icon: "units" as const, label: "Units in the community", value: "212, across all home types" };
 const status = { icon: "status" as const, label: "Status", value: "Completed, ready to move" };
 const price = { icon: "price" as const, label: "Price", value: "On request" };
 

@@ -18,7 +18,7 @@ const TarudhanValley = "/images/tarudhan-hero.webp";
 /* =====================================================================
  * UPPER PART: "About + legacy". EDIT ITS CONTENT HERE.
  * Facts come from the developer's project page and the hotel operator's fact sheet.
- * SEO: verify the 65 acres / 141 units figures with the developer before publishing.
+ * SEO: verify the 65 acres / 212 units figures with the developer before publishing.
  * ===================================================================== */
 
 
@@ -77,7 +77,7 @@ const features: Feature[] = [
     icon: TrendingUp,
     tag: "Investment",
     title: "Limited inventory, golf-led community",
-    text: "Only 141 units across 65 acres in a golf-led gated community. Ask for current pricing and resale data; returns are not guaranteed.",
+    text: "Only 212 units across 65 acres in a golf-led gated community. Ask for current pricing and resale data; returns are not guaranteed.",
     src: TarudhanAerial,
     pos: "70% 45%",
     alt: "Illustrative aerial view of the Tarudhan Valley community in Manesar",

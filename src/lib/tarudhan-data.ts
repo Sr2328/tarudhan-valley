@@ -3,7 +3,7 @@ export const projectFacts = {
   communityAcres: 65,
   resortAcres: 72,
   courseHoles: 9,
-  homes: 141,
+  homes: 212,
   developer: "Tarudhan Valley",
   architect: "Graham Cooke",
   operator: "Lemon Tree Hotels",
@@ -39,10 +39,10 @@ export const overviewCards = [
     imageAlt: "Independent villa at Tarudhan Valley",
     imagePosition: "center",
     label: "Room to belong",
-    value: "141 homes",
+    value: "212 homes",
     note: "Residences across the community",
     description:
-      "A collection of 141 residences set within the Tarudhan Valley community, surrounded by golf fairways, landscaped gardens and peaceful open spaces.",
+      "A collection of 212 residences set within the Tarudhan Valley community, surrounded by golf fairways, landscaped gardens and peaceful open spaces.",
   },
   {
     index: "04",
@@ -260,7 +260,7 @@ export const testimonials = [
     name: "[Resident name]",
     role: "Resident · Independent villa",
     group: "Resident",
-    stat: "141",
+    stat: "212",
     statLabel: "homes across the community",
     quote:
       "[Add an authentic resident review about everyday living at Tarudhan Valley.]",

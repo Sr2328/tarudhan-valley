@@ -9,9 +9,9 @@ describe("Tarudhan Valley project facts", () => {
     expect(projectFacts.communityAcres).not.toBe(projectFacts.resortAcres);
   });
 
-  it("reflects the listed nine-hole course and 141 homes", () => {
+  it("reflects the listed nine-hole course and 212 homes", () => {
     expect(projectFacts.courseHoles).toBe(9);
-    expect(projectFacts.homes).toBe(141);
+    expect(projectFacts.homes).toBe(212);
   });
 
   it("explains the community and resort acreage distinction in the FAQ", () => {
