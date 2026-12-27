@@ -1,30 +1,29 @@
-
 /**
  * Central SEO configuration for Tarudhan Valley.
  * Focus: Tarudhan Valley as the primary brand and search entity.
  * Location focus: Village Dadu, Near Sector 79, Gurugram.
  *
- * SETUP: Set VITE_SITE_URL in .env before launch.
+ * VITE_SITE_URL in .env overrides the default domain below.
  */
 import { amenities, faqItems, projectFacts } from "@/lib/tarudhan-data";
 
 const env = (import.meta as unknown as {
-  env?: Record<string, string | undefined>;
+  env?: { [key: string]: string | undefined };
 }).env;
 
 export const SITE_URL = (
-  env?.VITE_SITE_URL ?? "https://your-domain.com"
+  env?.["VITE_SITE_URL"] || "https://www.tarudhanvalleyvillas.com"
 ).replace(/\/$/, "");
 
 export const SITE_NAME = "Tarudhan Valley Golf Resort";
 
 export const SEO = {
-  title: "Tarudhan Valley Near Sector 79, Gurugram | Golf Villas & Resort Living",
+  title: "Tarudhan Valley Golf Villas near Sector 79, Gurugram",
   description:
-    "Explore Tarudhan Valley Golf Resort near Sector 79, Gurugram, Haryana. Discover a 65-acre gated golf community featuring ready-to-move studios, 2 & 3 BHK golf villas and a nine-hole golf course.",
+    "Golf villas, Orchard Homes and studios at Tarudhan Valley, a 65-acre gated golf community near Sector 79, Gurugram. Arrange a site visit.",
   ogTitle: "Tarudhan Valley | Golf Villas Near Sector 79, Gurugram",
   ogDescription:
-    "Discover Tarudhan Valley, a 65-acre gated golf community near Sector 79, Gurugram, featuring golf villas, studio apartments, clubhouse, spa and a nine-hole golf course designed by Graham Cooke.",
+    "Discover Tarudhan Valley, a 65-acre gated golf community near Sector 79, Gurugram, featuring golf villas, Orchard Homes, studio apartments, clubhouse, spa and a nine-hole golf course designed by Graham Cooke.",
   image: `${SITE_URL}/images/tarudhan-og.jpg`,
   imageAlt:
     "Aerial view of golf course, greenery and residences at Tarudhan Valley, Village Dadu, near Sector 79, Gurugram",
@@ -51,6 +50,8 @@ export const KEYWORDS = {
   commercial: [
     "golf villas in gurugram",
     "golf villas near sector 79 gurgaon",
+    "golf villas in manesar",
+    "orchard homes in manesar",
     "golf course villas gurugram",
     "gated golf community gurugram",
     "ready to move villas gurugram",
@@ -82,6 +83,7 @@ export const KEYWORDS = {
     "naurangpur tauru road",
     "golf villas near sector 79",
     "golf resort gurugram",
+    "manesar",
     "gurugram",
     "gurgaon",
   ],
@@ -98,10 +100,15 @@ export const KEYWORDS = {
 /** Keywords meta is retained for completeness; Google does not use it for ranking. */
 const metaKeywords = [
   ...KEYWORDS.primary,
-  ...KEYWORDS.commercial.slice(0, 6),
+  ...Array.from(KEYWORDS.commercial).slice(0, 6),
 ].join(", ");
 
-export function seoMeta() {
+/** Absolute URL for a site path, e.g. "/residences/golf-villas". */
+export function absoluteUrl(path = "/") {
+  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+export function seoMeta(path = "/") {
   return [
     { title: SEO.title },
     { name: "description", content: SEO.description },
@@ -118,7 +125,7 @@ export function seoMeta() {
     { property: "og:type", content: "website" },
     { property: "og:site_name", content: SITE_NAME },
     { property: "og:locale", content: SEO.locale },
-    { property: "og:url", content: `${SITE_URL}/` },
+    { property: "og:url", content: absoluteUrl(path) },
     { property: "og:title", content: SEO.ogTitle },
     { property: "og:description", content: SEO.ogDescription },
     { property: "og:image", content: SEO.image },
@@ -135,35 +142,34 @@ export function seoMeta() {
   ];
 }
 
-export function seoLinks() {
+export function seoLinks(path = "/") {
+  const href = absoluteUrl(path);
+
   return [
-    { rel: "canonical", href: `${SITE_URL}/` },
-    {
-      rel: "alternate",
-      hrefLang: "en-IN",
-      href: `${SITE_URL}/`,
-    },
-    {
-      rel: "alternate",
-      hrefLang: "x-default",
-      href: `${SITE_URL}/`,
-    },
-    {
-      rel: "preload",
-      as: "image",
-      href: "/images/tarudhan-hero.webp",
-      type: "image/webp",
-      fetchPriority: "high",
-    },
+    { rel: "canonical", href },
+    { rel: "alternate", hrefLang: "en-IN", href },
+    { rel: "alternate", hrefLang: "x-default", href },
+    // Homepage hero only, so other pages don't download it early
+    ...(path === "/"
+      ? [
+        {
+          rel: "preload",
+          as: "image",
+          href: "/images/tarudhan-hero.webp",
+          type: "image/webp",
+          fetchPriority: "high" as const,
+        },
+      ]
+      : []),
   ];
 }
 
 /**
- * JSON-LD structured data.
+ * JSON-LD structured data for the homepage.
  * No fabricated reviews, ratings or coordinates.
  */
 export function buildJsonLd() {
-  const url = `${SITE_URL}/`;
+  const url = absoluteUrl("/");
   const communityId = `${url}#community`;
 
   return {
@@ -213,12 +219,6 @@ export function buildJsonLd() {
           postalCode: "122105",
           addressCountry: "IN",
         },
-        areaServed: [
-          "Village Dadu",
-          "Sector 79, Gurugram",
-          "Gurugram",
-          "Delhi NCR",
-        ],
         telephone: "+91-99990-12392",
         amenityFeature: amenities.map((a) => ({
           "@type": "LocationFeatureSpecification",
