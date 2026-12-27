@@ -130,7 +130,7 @@ const cards: Card[] = [
   },
   {
     id: "studio-apartments",
-    name: "Studio Apartments",
+    name: "Studio Apartments",  
     stat: "950+",
     statLabel: "sq ft studios, up to 1,100 sq ft",
     quote: "Compact and easy to run, with the whole valley on your doorstep.",
