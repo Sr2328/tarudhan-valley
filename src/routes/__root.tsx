@@ -14,7 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 // Google Analytics 4 Measurement ID
-const GA_ID = "G-WE5N6MR8K3";
+const GA_ID = "G-2971VZFPXX";
 
 const SITE_URL = "https://www.tarudhanvalleyvillas.com";
 // 1200x630 image, expected at public/images/tarudhan-og.jpg
