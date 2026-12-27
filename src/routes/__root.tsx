@@ -1,4 +1,3 @@
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -14,12 +13,53 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
-// Google Tag Manager ID
-const GTM_ID = "GTM-WR2GNNQS";
+// Google Analytics 4 Measurement ID
+const GA_ID = "G-WE5N6MR8K3";
+
+const SITE_URL = "https://www.tarudhanvalleyvillas.com";
+// 1200x630 image, expected at public/images/tarudhan-og.jpg
+const OG_IMAGE_PATH = "/images/tarudhan-og.jpg";
+
+const SITE_NAME = "Tarudhan Valley Golf Homes and Villas";
+const TITLE = "Golf Villas in Manesar, Gurugram | Tarudhan Valley";
+const DESCRIPTION =
+  "Golf villas, Orchard Homes and studio apartments at Tarudhan Valley golf resort, Manesar, near Sector 79, Gurugram (Gurgaon). Arrange a site visit.";
+// Google ignores the keywords meta tag; ranking comes from visible page content.
+const KEYWORDS = [
+  "golf villas in Manesar",
+  "golf villas in Gurgaon",
+  "villas in Gurugram",
+  "villas near Manesar",
+  "golf homes in Gurugram",
+  "golf resort in Manesar",
+  "orchard homes in Manesar",
+  "golf villas near Sector 79 Gurgaon",
+  "Tarudhan Valley",
+].join(", ");
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "Residence",
+  name: SITE_NAME,
+  description: DESCRIPTION,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Village Dadu, Naurangpur-Tauru Road, near Sector 79",
+    addressLocality: "Manesar, Gurugram",
+    addressRegion: "Haryana",
+    postalCode: "122105",
+    addressCountry: "IN",
+  },
+  telephone: "+919999012392",
+  url: SITE_URL,
+  image: `${SITE_URL}${OG_IMAGE_PATH}`,
+};
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      {/* Keep 404 pages out of search results */}
+      <meta name="robots" content="noindex" />
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">
@@ -42,10 +82,10 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
   const router = useRouter();
 
   useEffect(() => {
+    console.error(error);
     reportLovableError(error, {
       boundary: "tanstack_root_error_component",
     });
@@ -65,6 +105,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
+            type="button"
             onClick={() => {
               router.invalidate();
               reset();
@@ -93,11 +134,29 @@ export const Route = createRootRouteWithContext<{
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      {
-        title: "Tarudhan Valley Golf Resort — Manesar, Gurugram",
-      },
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { name: "keywords", content: KEYWORDS },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
       { name: "theme-color", content: "#13291d" },
       { name: "color-scheme", content: "light" },
+      { name: "geo.region", content: "IN-HR" },
+      { name: "geo.placename", content: "Manesar, Gurugram" },
+
+      // Open Graph (WhatsApp, Facebook, LinkedIn)
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: SITE_NAME },
+      { property: "og:locale", content: "en_IN" },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+
+      { property: "og:image", content: `${SITE_URL}${OG_IMAGE_PATH}` },
+
+      // Twitter / X
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: TITLE },
+      { name: "twitter:description", content: DESCRIPTION },
+      { name: "twitter:image", content: `${SITE_URL}${OG_IMAGE_PATH}` },
     ],
 
     links: [
@@ -111,14 +170,14 @@ export const Route = createRootRouteWithContext<{
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..600&family=Inter:wght@400..600&display=swap",
       },
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+    ],
+
+    scripts: [
       {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      {
-        rel: "icon",
-        href: "/favicon.ico",
-        type: "image/x-icon",
+        type: "application/ld+json",
+        children: JSON.stringify(structuredData),
       },
     ],
   }),
@@ -133,24 +192,14 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN">
       <head>
-        {/* Google Tag Manager */}
+        {/* Google Analytics 4: load only once */}
+        <script
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+        />
         <script
           dangerouslySetInnerHTML={{
-            __html: `
-              (function(w,d,s,l,i){
-                w[l]=w[l]||[];
-                w[l].push({
-                  'gtm.start': new Date().getTime(),
-                  event:'gtm.js'
-                });
-                var f=d.getElementsByTagName(s)[0],
-                    j=d.createElement(s),
-                    dl=l!='dataLayer'?'&l='+l:'';
-                j.async=true;
-                j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
-                f.parentNode.insertBefore(j,f);
-              })(window,document,'script','dataLayer','${GTM_ID}');
-            `,
+            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`,
           }}
         />
 
@@ -158,20 +207,6 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
 
       <body>
-        {/* Google Tag Manager - NoScript Fallback */}
-        <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-            height="0"
-            width="0"
-            style={{
-              display: "none",
-              visibility: "hidden",
-            }}
-            title="Google Tag Manager"
-          />
-        </noscript>
-
         {children}
 
         <Scripts />
