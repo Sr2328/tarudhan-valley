@@ -1,3 +1,4 @@
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -24,6 +25,7 @@ const SITE_NAME = "Tarudhan Valley Golf Homes and Villas";
 const TITLE = "Golf Villas in Manesar, Gurugram | Tarudhan Valley";
 const DESCRIPTION =
   "Golf villas, Orchard Homes and studio apartments at Tarudhan Valley golf resort, Manesar, near Sector 79, Gurugram (Gurgaon). Arrange a site visit.";
+
 // Google ignores the keywords meta tag; ranking comes from visible page content.
 const KEYWORDS = [
   "golf villas in Manesar",
@@ -60,6 +62,7 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       {/* Keep 404 pages out of search results */}
       <meta name="robots" content="noindex" />
+
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">
@@ -134,6 +137,13 @@ export const Route = createRootRouteWithContext<{
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+
+      // ChatGPT Business verification
+      {
+        name: "business-profile-verification",
+        content: "ojLAmWoT8jnzBhVVWNV-4DNybkVZSnusYTYxVVdrmgY",
+      },
+
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
       { name: "keywords", content: KEYWORDS },
@@ -149,7 +159,6 @@ export const Route = createRootRouteWithContext<{
       { property: "og:locale", content: "en_IN" },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
-
       { property: "og:image", content: `${SITE_URL}${OG_IMAGE_PATH}` },
 
       // Twitter / X
@@ -208,7 +217,6 @@ function RootShell({ children }: { children: ReactNode }) {
 
       <body>
         {children}
-
         <Scripts />
       </body>
     </html>
